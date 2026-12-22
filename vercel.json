@@ -1,9 +1,15 @@
 {
   "redirects": [
     {
-      "source": "/:caminho*",
+      "source": "/",
       "has": [{ "type": "host", "value": "o-magista-app.vercel.app" }],
-      "destination": "https://o-magista.vercel.app/:caminho*",
+      "destination": "https://o-magista.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/:caminho+",
+      "has": [{ "type": "host", "value": "o-magista-app.vercel.app" }],
+      "destination": "https://o-magista.vercel.app/:caminho+",
       "permanent": false
     }
   ],
