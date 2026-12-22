@@ -10,7 +10,18 @@
   --font-serif: "Instrument Serif", "Times New Roman", serif;
 }
 
+/* Logo do hero: branco no tema escuro, preto no claro. */
+.logo-preto,
+[data-mode="light"] .logo-branco {
+  display: none;
+}
+[data-mode="light"] .logo-preto {
+  display: block;
+}
+
 html {
+  /* O site já é escuro: evita que o celular aplique um modo escuro automático por cima. */
+  color-scheme: dark;
   scroll-behavior: smooth;
   background: var(--color-breu);
   color: var(--color-osso);

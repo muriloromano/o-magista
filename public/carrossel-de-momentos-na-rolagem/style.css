@@ -6,7 +6,7 @@
 
 /* ── O Magista: cores da marca (fundo breu, texto osso, destaque sangue) ── */
 :root{--ink:#f1efea;--paper:#111110;--mute:#9a968e;--line:#f1efea24}
-html{background:#111110;color:#f1efea;scrollbar-width:none}
+html{color-scheme:dark;background:#111110;color:#f1efea;scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
 .card .ph{background:#e6e3dc}
 .card .ph:after{top:45%;background:linear-gradient(#0000,#000000b8)}

@@ -1663,7 +1663,7 @@ export default function HeroEsculturaLiquida(props: SculptureHeroProps) {
   const hintText = isTouch ? hintTouch : hint
 
   return (
-    <section ref={rootRef} className={"sh-root" + (className ? " " + className : "")} style={{ ...vars, ...style }}>
+    <section ref={rootRef} data-mode={mode} className={"sh-root" + (className ? " " + className : "")} style={{ ...vars, ...style }}>
       <style>{CSS}</style>
       {backdropText ? (
         <div ref={backdropRef} className="sh-backdrop" aria-hidden="true">

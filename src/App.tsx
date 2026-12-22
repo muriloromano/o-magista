@@ -11,22 +11,17 @@ const INSTAGRAM_URL = "#"
 
 /* ── peças ─────────────────────────────────────────────────────────── */
 
-function Logo({ className = "" }: { className?: string }) {
+/**
+ * Logo em imagem: branco no fundo escuro. Com `segueTema`, fica preto quando o hero está no tema claro.
+ * São imagens, e não uma cor recortada, porque o modo escuro automático de alguns celulares escurece fundos claros.
+ */
+function Logo({ className = "", segueTema = false }: { className?: string; segueTema?: boolean }) {
+  const img = "block h-full w-full object-contain"
   return (
-    <span
-      role="img"
-      aria-label="O Magista"
-      className={"inline-block bg-current align-middle " + className}
-      style={{
-        aspectRatio: "900 / 327",
-        WebkitMaskImage: "url(img/logo-light.png)",
-        maskImage: "url(img/logo-light.png)",
-        WebkitMaskSize: "contain",
-        maskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-      }}
-    />
+    <span role="img" aria-label="O Magista" className={"inline-block align-middle " + className} style={{ aspectRatio: "900 / 327" }}>
+      <img src="img/logo-light.png" alt="" draggable={false} className={img + (segueTema ? " logo-branco" : "")} />
+      {segueTema && <img src="img/logo-dark.png" alt="" draggable={false} className={img + " logo-preto"} />}
+    </span>
   )
 }
 
@@ -82,7 +77,7 @@ export default function App() {
         background="#ECEAE5"
         darkBackground="#111110"
         accentColor="#C8342E"
-        brand={<Logo className="h-9 md:h-10" />}
+        brand={<Logo segueTema className="h-9 md:h-10" />}
         navLinks={[
           { label: "Loja", href: "#primeira-edicao" },
           { label: "Gato Preto", href: "#gato" },
@@ -267,7 +262,7 @@ export default function App() {
             </a>
           </div>
           <SeloLoja className="mt-6 text-osso/50" />
-          <Logo className="mt-24 max-md:mt-16 w-full text-osso/90" />
+          <Logo className="mt-24 max-md:mt-16 w-full opacity-90" />
           <div className="mt-8 flex flex-wrap justify-between gap-4 text-xs uppercase tracking-[.14em] text-osso/40">
             <span>© {new Date().getFullYear()} O Magista</span>
             <span>Vista o que você conjura</span>
