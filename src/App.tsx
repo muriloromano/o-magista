@@ -1,0 +1,293 @@
+import { useCallback, useState } from "react"
+import HeroEsculturaLiquida from "@/components/integra/hero-escultura-liquida"
+import CarrosselDeMomentosNaRolagem from "@/components/integra/carrossel-de-momentos-na-rolagem"
+import { BotaoComprar, DetalheProduto, SeloLoja, Vitrine } from "@/components/vitrine/vitrine"
+import { COLECOES, LOJA, formatarPreco, type Produto } from "@/data/produtos"
+import { useProdutos } from "@/lib/catalogo"
+
+/* Troque pelo link real do Instagram da marca. */
+const INSTAGRAM_URL = "#"
+
+/* ── peças ─────────────────────────────────────────────────────────── */
+
+function Logo({ className = "" }: { className?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label="O Magista"
+      className={"inline-block bg-current align-middle " + className}
+      style={{
+        aspectRatio: "900 / 327",
+        WebkitMaskImage: "url(img/logo-light.png)",
+        maskImage: "url(img/logo-light.png)",
+        WebkitMaskSize: "contain",
+        maskSize: "contain",
+        WebkitMaskRepeat: "no-repeat",
+        maskRepeat: "no-repeat",
+      }}
+    />
+  )
+}
+
+function Estrela({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 10 16" className={className} aria-hidden="true">
+      <path d="M5 0C5.6 5 6.6 7 10 8 6.6 9 5.6 11 5 16 4.4 11 3.4 9 0 8 3.4 7 4.4 5 5 0Z" fill="currentColor" />
+    </svg>
+  )
+}
+
+/** Mostra uma metade da foto (frente à esquerda, costas à direita). */
+function Metade({ img, lado, alt, className = "" }: { img: string; lado: "frente" | "costas"; alt: string; className?: string }) {
+  return (
+    <div className={"overflow-hidden " + className}>
+      <img
+        src={img}
+        alt={alt}
+        loading="lazy"
+        className="absolute inset-y-0 h-full w-[200%] max-w-none object-cover transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)]"
+        style={{ transform: lado === "costas" ? "translateX(-50%)" : "translateX(0)" }}
+      />
+    </div>
+  )
+}
+
+function Faixa() {
+  const itens = ["Vista o que você conjura", "Chapéu de fascista é marreta na cabeça", "Lobo em pele de cordeiro", "Solve et coagula", "Faça do seu estilo um ritual"]
+  const linha = (
+    <div className="flex shrink-0 items-center gap-10 pr-10">
+      {itens.map((t) => (
+        <span key={t} className="flex items-center gap-10 whitespace-nowrap">
+          {t}
+          <Estrela className="h-4 w-3 text-sangue" />
+        </span>
+      ))}
+    </div>
+  )
+  return (
+    <div className="overflow-hidden border-y border-osso/10 py-5 font-serif text-2xl italic text-osso/80 md:text-3xl" aria-hidden="true">
+      <div className="faixa flex w-max">
+        {linha}
+        {linha}
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  const produtos = useProdutos()
+  const [aberto, setAberto] = useState<Produto | null>(null)
+  const fechar = useCallback(() => setAberto(null), [])
+  const colecao = COLECOES[0]
+  const daColecao = produtos.filter((p) => p.colecao === colecao.id)
+  const gato = produtos.find((p) => p.id === "oversized-gato")
+
+  return (
+    <div className="bg-breu font-sans text-osso">
+      <HeroEsculturaLiquida
+        src="img/mago-light.png"
+        darkSrc="img/mago-dark.png"
+        mobileSrc="img/mago-light.png"
+        mobileDarkSrc="img/mago-dark.png"
+        imageAlt="Gravura de um mago de capuz e barba longa, fumando; a fumaça sobe em espirais"
+        theme="dark"
+        background="#ECEAE5"
+        darkBackground="#111110"
+        accentColor="#C8342E"
+        brand={<Logo className="h-9 md:h-10" />}
+        navLinks={[
+          { label: "Loja", href: "#primeira-edicao" },
+          { label: "Gato Preto", href: "#gato" },
+          { label: "Manifesto", href: "#manifesto" },
+          { label: "Contato", href: "#contato" },
+        ]}
+        navCta={{ label: "Comprar", href: "#primeira-edicao" }}
+        eyebrow="Vestuário ocultista · oversized"
+        headline={"Vista o que\nvocê conjura."}
+        headlineAccent="você conjura."
+        body="O Magista nasce do encontro entre magia, ocultismo e cultura urbana. Camisetas oversized e ecobags que transformam gravuras de antigos grimórios em estilo, identidade e resistência antifascista. Uma forma de trazer a magia para o cotidiano e vestir aquilo em que acreditamos."
+        primaryCta={{ label: "Ver a Primeira Edição", href: "#primeira-edicao" }}
+        secondaryCta={{ label: "Manifesto", href: "#manifesto" }}
+        hint="Passe o mouse pelo mago"
+        hintTouch="Toque no mago"
+        backdropText="magista"
+        showCredit={false}
+        sculptureScale={1.25}
+        strength={1.1}
+        turbulence={1.2}
+      />
+
+      <Faixa />
+
+      {/* As peças da Primeira Edição, uma a uma, guiadas pela rolagem */}
+      <section aria-label="As peças da Primeira Edição" className="bg-breu">
+        <CarrosselDeMomentosNaRolagem altura="100svh" rolagem="420svh" />
+      </section>
+
+      {/* O Magista — Primeira Edição (loja) */}
+      <section id="primeira-edicao" className="mx-auto max-w-7xl scroll-mt-6 px-5 py-24 md:px-12 md:py-32" aria-labelledby="titulo-edicao">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <div>
+            <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-osso/60">
+              <span className="h-px w-7 bg-current" /> Loja oficial · {daColecao.length} peças
+            </p>
+            <h2 id="titulo-edicao" className="mt-5 text-5xl font-medium leading-[.95] tracking-[-.04em] md:text-7xl">
+              O Magista —
+              <br />
+              <span className="font-serif font-normal italic text-sangue">Primeira Edição.</span>
+            </h2>
+            <p className="mt-6 max-w-lg text-lg text-osso/70">{colecao.chamada}</p>
+          </div>
+          <div className="max-w-xs rounded-sm border border-osso/10 p-5">
+            <SeloLoja className="text-osso" />
+            <p className="mt-3 text-sm leading-relaxed text-osso/60">
+              Pagamento, tamanho, cor, frete e entrega são feitos na {LOJA.nome}, a plataforma que produz e envia as peças.
+            </p>
+            <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4">
+              Ver a loja na {LOJA.nome}
+            </a>
+          </div>
+        </div>
+
+        <Vitrine produtos={daColecao} onAbrir={setAberto} />
+      </section>
+
+      {/* Gato Preto */}
+      <section id="gato" className="scroll-mt-6 bg-osso text-breu">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 md:grid-cols-[1.1fr_1fr] md:px-12 md:py-32">
+          <Metade img="img/gato-preto-branca.jpg" lado="frente" alt="Camiseta branca com a estampa de um gato preto eriçado, com uma faca na ponta do rabo" className="relative aspect-square rounded-sm" />
+          <div>
+            <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-breu/60">
+              <span className="h-px w-7 bg-current" /> Estampa no peito
+            </p>
+            <h2 className="mt-5 text-5xl font-medium leading-[.95] tracking-[-.04em] md:text-6xl">
+              Gato preto dá azar. <span className="font-serif font-normal italic text-vinho">Para quem merece.</span>
+            </h2>
+            <p className="mt-8 max-w-md text-lg leading-relaxed text-breu/75">
+              Pelo eriçado, dentes à mostra e uma faca na ponta do rabo. O gato preto, historicamente associado ao azar e à superstição, carrega nesta estampa um símbolo de proteção, independência e resistência. Não é mau agouro, é instinto de defesa.
+            </p>
+            {gato && (
+              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <BotaoComprar produto={gato} claro={false} />
+                <button type="button" onClick={() => setAberto(gato)} className="text-[15px] font-medium underline underline-offset-4">
+                  Detalhes e medidas
+                </button>
+                <span className="w-full text-sm text-breu/60">
+                  {gato.nome} · {formatarPreco(gato.precoCentavos)} · {LOJA.selo}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Manifesto */}
+      <section id="manifesto" className="mx-auto max-w-7xl scroll-mt-6 px-5 py-24 md:px-12 md:py-36">
+        <div className="grid gap-12 md:grid-cols-[1fr_1.4fr]">
+          <div className="md:sticky md:top-12 md:self-start">
+            <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-osso/60">
+              <span className="h-px w-7 bg-current" /> Manifesto
+            </p>
+            <Estrela className="mt-10 h-16 w-10 text-sangue" />
+            <div className="mt-10">
+              <HeroEsculturaLiquida
+                src="img/mago-manifesto.png"
+                darkSrc="img/mago-manifesto.png"
+                mobileSrc="img/mago-manifesto.png"
+                mobileDarkSrc="img/mago-manifesto.png"
+                imageAlt="Gravura de um mago de capuz olhando para o alto, fumando; a fumaça sobe em espirais"
+                theme="dark"
+                darkBackground="#111110"
+                showNav={false}
+                themeToggle={false}
+                eyebrow=""
+                headline=""
+                body=""
+                primaryCta={{ label: "", href: "#" }}
+                secondaryCta={{ label: "", href: "#" }}
+                hint="Passe o mouse pelo mago"
+                hintTouch="Toque no mago"
+                backdropText=""
+                showCredit={false}
+                height="min(640px, 118vw)"
+                mobileSculptureScale={0.92}
+                dotSize={0.6}
+                particleDensity={1.4}
+                strength={1.1}
+                turbulence={1.2}
+              />
+            </div>
+          </div>
+          <div>
+            <p className="text-3xl font-medium leading-[1.1] tracking-[-.03em] md:text-5xl">
+              A magia não está distante de nós. Ela habita o cotidiano, os símbolos que carregamos, nossas escolhas e a maneira como{" "}
+              <span className="font-serif font-normal italic text-sangue">expressamos quem somos.</span>
+            </p>
+            <div className="mt-14 grid gap-x-12 gap-y-8 text-lg leading-relaxed text-osso/75 md:grid-cols-2">
+              <p>
+                O Magista nasce da vontade de aproximar o universo mágico da vida contemporânea, rompendo a distância entre o místico e o urbano. Através da moda,
+                transformamos referências do ocultismo, da espiritualidade e do simbolismo em peças que carregam significado, autenticidade e estilo.
+              </p>
+              <p>
+                Acreditamos que vestir também é um ato de manifestação. Cada estampa representa uma ideia, provoca questionamentos e convida a explorar aquilo que
+                existe além do óbvio.
+              </p>
+              <p>
+                Não queremos ditar crenças, impor caminhos ou limitar interpretações. Queremos incentivar a liberdade de pensamento, a curiosidade e a expressão
+                individual.
+              </p>
+              <p>
+                Nossa proposta é tornar a magia presente no cotidiano, sem abrir mão da estética, da personalidade e da atitude que fazem parte da cultura streetwear.
+              </p>
+            </div>
+            <p className="mt-14 max-w-2xl text-2xl leading-snug tracking-tight md:text-3xl">
+              Porque vestir-se é mais do que escolher uma roupa. É manifestar quem somos e aquilo que desejamos transmitir ao mundo.
+            </p>
+            <p className="mt-12 border-t border-osso/10 pt-10 text-3xl font-medium tracking-[-.03em] md:text-5xl">
+              O Magista. <span className="font-serif font-normal italic text-sangue">Faça do seu estilo um ritual.</span>
+            </p>
+          </div>
+        </div>
+
+        <dl className="mt-24 grid gap-px overflow-hidden rounded-sm border border-osso/10 bg-osso/10 sm:grid-cols-3">
+          {[
+            ["Modelagem", "Oversized, ombro caído e gola canelada."],
+            ["Bases", "Branca, ou estonada azul com lavagem desbotada."],
+            ["Assinatura", "Logo O Magista no peito ou na nuca de toda peça."],
+          ].map(([t, d]) => (
+            <div key={t} className="bg-breu p-8">
+              <dt className="text-xs uppercase tracking-[.14em] text-osso/50">{t}</dt>
+              <dd className="mt-3 text-lg leading-snug">{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Contato */}
+      <footer id="contato" className="scroll-mt-6 border-t border-osso/10">
+        <div className="mx-auto max-w-7xl px-5 pb-10 pt-24 md:px-12 md:pt-32">
+          <p className="max-w-2xl text-4xl font-medium leading-[1] tracking-[-.04em] md:text-6xl">
+            Loja oficial na <span className="font-serif font-normal italic text-sangue">{LOJA.nome}.</span>
+          </p>
+          <p className="mt-6 max-w-lg text-lg text-osso/70">Escolha a peça aqui e finalize a compra na Loppi: pagamento, frete, produção e entrega ficam por conta da plataforma.</p>
+          <div className="mt-10 flex flex-wrap gap-4">
+            <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full bg-osso px-6 text-[15px] font-medium text-breu transition hover:-translate-y-px">
+              Visitar a loja na {LOJA.nome}
+            </a>
+            <a href={INSTAGRAM_URL} className="inline-flex h-12 items-center rounded-full border border-osso/25 px-6 text-[15px] transition hover:bg-osso hover:text-breu">
+              Instagram
+            </a>
+          </div>
+          <SeloLoja className="mt-6 text-osso/50" />
+          <Logo className="mt-24 w-full text-osso/90" />
+          <div className="mt-8 flex flex-wrap justify-between gap-4 text-xs uppercase tracking-[.14em] text-osso/40">
+            <span>© {new Date().getFullYear()} O Magista</span>
+            <span>Vista o que você conjura</span>
+          </div>
+        </div>
+      </footer>
+
+      <DetalheProduto produto={aberto} onFechar={fechar} />
+    </div>
+  )
+}

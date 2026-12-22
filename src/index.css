@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-breu: #111110;
+  --color-carvao: #1a1918;
+  --color-osso: #f1efea;
+  --color-sangue: #c8342e;
+  --color-vinho: #7a1216;
+  --font-sans: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Instrument Serif", "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-breu);
+  color: var(--color-osso);
+}
+body {
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--color-sangue);
+  color: var(--color-osso);
+}
+
+@keyframes faixa {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.faixa {
+  animation: faixa 40s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .faixa {
+    animation: none;
+  }
+}
