@@ -30,7 +30,8 @@ export default function CarrosselDeMomentosNaRolagem({
       title="Carrossel de Momentos na Rolagem"
       loading="lazy"
       allow="fullscreen"
-      className="absolute inset-0 block size-full border-0"
+      // No toque, o dedo sempre rola a página: alguns navegadores prendem o gesto dentro do iframe.
+      className={"absolute inset-0 block size-full border-0" + (rolagem ? " pointer-coarse:pointer-events-none" : "")}
     />
   );
 

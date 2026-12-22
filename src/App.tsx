@@ -2,6 +2,7 @@ import { useCallback, useState } from "react"
 import HeroEsculturaLiquida from "@/components/integra/hero-escultura-liquida"
 import CarrosselDeMomentosNaRolagem from "@/components/integra/carrossel-de-momentos-na-rolagem"
 import { BotaoComprar, DetalheProduto, SeloLoja, Vitrine } from "@/components/vitrine/vitrine"
+import { MenuCelular } from "@/components/menu-celular"
 import { COLECOES, LOJA, formatarPreco, type Produto } from "@/data/produtos"
 import { useProdutos } from "@/lib/catalogo"
 
@@ -69,7 +70,9 @@ export default function App() {
 
   return (
     <div className="bg-breu font-sans text-osso">
+      <MenuCelular logo={<Logo className="h-8" />} />
       <HeroEsculturaLiquida
+        className="hero-principal"
         src="img/mago-light.png"
         darkSrc="img/mago-dark.png"
         mobileSrc="img/mago-light.png"
@@ -106,24 +109,24 @@ export default function App() {
 
       {/* As peças da Primeira Edição, uma a uma, guiadas pela rolagem */}
       <section aria-label="As peças da Primeira Edição" className="bg-breu">
-        <CarrosselDeMomentosNaRolagem altura="100svh" rolagem="560svh" />
+        <CarrosselDeMomentosNaRolagem altura="100svh" rolagem="var(--rolagem-carrossel)" />
       </section>
 
       {/* O Magista — Primeira Edição (loja) */}
-      <section id="primeira-edicao" className="mx-auto max-w-7xl scroll-mt-6 px-5 py-24 md:px-12 md:py-32" aria-labelledby="titulo-edicao">
-        <div className="flex flex-wrap items-end justify-between gap-8">
+      <section id="primeira-edicao" className="mx-auto max-w-7xl scroll-mt-6 px-5 py-20 md:px-12 md:py-32" aria-labelledby="titulo-edicao">
+        <div className="flex flex-wrap items-end justify-between gap-8 max-md:gap-6">
           <div>
             <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-osso/60">
               <span className="h-px w-7 bg-current" /> Loja oficial · {daColecao.length} peças
             </p>
-            <h2 id="titulo-edicao" className="mt-5 text-5xl font-medium leading-[.95] tracking-[-.04em] md:text-7xl">
+            <h2 id="titulo-edicao" className="mt-5 text-[clamp(2.75rem,14vw,4rem)] font-medium leading-[.95] tracking-[-.04em] md:text-7xl">
               O Magista —
               <br />
               <span className="font-serif font-normal italic text-sangue">Primeira Edição.</span>
             </h2>
-            <p className="mt-6 max-w-lg text-lg text-osso/70">{colecao.chamada}</p>
+            <p className="mt-6 max-w-lg text-lg text-osso/70 max-md:mt-4 max-md:text-base">{colecao.chamada}</p>
           </div>
-          <div className="max-w-xs rounded-sm border border-osso/10 p-5">
+          <div className="max-w-xs rounded-sm border border-osso/10 p-5 max-md:w-full max-md:max-w-none max-md:p-4">
             <SeloLoja className="text-osso" />
             <p className="mt-3 text-sm leading-relaxed text-osso/60">
               Pagamento, tamanho, cor, frete e entrega são feitos na {LOJA.nome}, a plataforma que produz e envia as peças.
@@ -138,17 +141,17 @@ export default function App() {
       </section>
 
       {/* Gato Preto */}
-      <section id="gato" className="scroll-mt-6 bg-osso text-breu">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 md:grid-cols-[1.1fr_1fr] md:px-12 md:py-32">
-          <img src="img/loppi/gato-branca-1.jpg" alt="Camiseta oversized off-white com um gato preto eriçado e uma faca na ponta do rabo" loading="lazy" className="aspect-square w-full rounded-sm object-cover" />
+      <section id="gato" className="scroll-mt-6 max-md:scroll-mt-15 bg-osso text-breu">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 md:grid-cols-[1.1fr_1fr] md:px-12 md:py-32 max-md:gap-8">
+          <img src="img/loppi/gato-branca-1.jpg" alt="Camiseta oversized off-white com um gato preto eriçado e uma faca na ponta do rabo" loading="lazy" className="aspect-square w-full rounded-sm object-cover max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none max-md:rounded-none" />
           <div>
             <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-breu/60">
               <span className="h-px w-7 bg-current" /> Estampa no peito
             </p>
             <h2 className="mt-5 text-5xl font-medium leading-[.95] tracking-[-.04em] md:text-6xl">
-              Gato preto dá azar. <span className="font-serif font-normal italic text-vinho">Para quem merece.</span>
+              Gato preto dá azar. <span className="max-md:block font-serif font-normal italic text-vinho">Para quem merece.</span>
             </h2>
-            <p className="mt-8 max-w-md text-lg leading-relaxed text-breu/75">
+            <p className="surge mt-8 max-w-md text-lg leading-relaxed text-breu/75 max-md:mt-6 max-md:text-[17px]">
               Pelo eriçado, dentes à mostra e uma faca na ponta do rabo. O gato preto, historicamente associado ao azar e à superstição, carrega nesta estampa um símbolo de proteção, independência e resistência. Não é mau agouro, é instinto de defesa.
             </p>
             {gato && (
@@ -167,14 +170,14 @@ export default function App() {
       </section>
 
       {/* Manifesto */}
-      <section id="manifesto" className="mx-auto max-w-7xl scroll-mt-6 px-5 py-24 md:px-12 md:py-36">
-        <div className="grid gap-12 md:grid-cols-[1fr_1.4fr]">
+      <section id="manifesto" className="mx-auto max-w-7xl scroll-mt-6 px-5 py-20 md:px-12 md:py-36">
+        <div className="grid gap-12 max-md:gap-8 md:grid-cols-[1fr_1.4fr]">
           <div className="md:sticky md:top-12 md:self-start">
             <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-osso/60">
               <span className="h-px w-7 bg-current" /> Manifesto
             </p>
-            <Estrela className="mt-10 h-16 w-10 text-sangue" />
-            <div className="mt-10">
+            <Estrela className="mt-10 h-16 w-10 text-sangue max-md:hidden" />
+            <div className="mt-10 max-md:-mx-5 max-md:mt-4">
               <HeroEsculturaLiquida
                 src="img/mago-manifesto.png"
                 darkSrc="img/mago-manifesto.png"
@@ -195,7 +198,7 @@ export default function App() {
                 backdropText=""
                 showCredit={false}
                 height="min(640px, 118vw)"
-                mobileSculptureScale={0.92}
+                mobileSculptureScale={1}
                 dotSize={0.6}
                 particleDensity={1.4}
                 strength={1.1}
@@ -204,11 +207,11 @@ export default function App() {
             </div>
           </div>
           <div>
-            <p className="text-3xl font-medium leading-[1.1] tracking-[-.03em] md:text-5xl">
+            <p className="surge text-[2rem] font-medium leading-[1.1] tracking-[-.03em] md:text-5xl">
               A magia não está distante de nós. Ela habita o cotidiano, os símbolos que carregamos, nossas escolhas e a maneira como{" "}
               <span className="font-serif font-normal italic text-sangue">expressamos quem somos.</span>
             </p>
-            <div className="mt-14 grid gap-x-12 gap-y-8 text-lg leading-relaxed text-osso/75 md:grid-cols-2">
+            <div className="mt-14 grid gap-x-12 gap-y-8 text-lg leading-relaxed text-osso/75 max-md:mt-8 max-md:gap-y-5 max-md:text-[17px] md:grid-cols-2">
               <p>
                 O Magista nasce da vontade de aproximar o universo mágico da vida contemporânea, rompendo a distância entre o místico e o urbano. Através da moda,
                 transformamos referências do ocultismo, da espiritualidade e do simbolismo em peças que carregam significado, autenticidade e estilo.
@@ -225,22 +228,22 @@ export default function App() {
                 Nossa proposta é tornar a magia presente no cotidiano, sem abrir mão da estética, da personalidade e da atitude que fazem parte da cultura streetwear.
               </p>
             </div>
-            <p className="mt-14 max-w-2xl text-2xl leading-snug tracking-tight md:text-3xl">
+            <p className="surge mt-14 max-w-2xl text-2xl max-md:mt-10 max-md:border-l-2 max-md:border-sangue max-md:pl-5 leading-snug tracking-tight md:text-3xl">
               Porque vestir-se é mais do que escolher uma roupa. É manifestar quem somos e aquilo que desejamos transmitir ao mundo.
             </p>
-            <p className="mt-12 border-t border-osso/10 pt-10 text-3xl font-medium tracking-[-.03em] md:text-5xl">
+            <p className="surge mt-12 border-t border-osso/10 pt-10 text-[2rem] leading-tight md:leading-normal font-medium tracking-[-.03em] md:text-5xl">
               O Magista. <span className="font-serif font-normal italic text-sangue">Faça do seu estilo um ritual.</span>
             </p>
           </div>
         </div>
 
-        <dl className="mt-24 grid gap-px overflow-hidden rounded-sm border border-osso/10 bg-osso/10 sm:grid-cols-3">
+        <dl className="mt-24 max-md:mt-14 grid gap-px overflow-hidden rounded-sm border border-osso/10 bg-osso/10 sm:grid-cols-3">
           {[
             ["Modelagem", "Oversized, ombro caído e gola canelada."],
             ["Bases", "Suedine 220g ou malhão Texture 300 g/m², em preto, off-white e bege."],
             ["Assinatura", "Logo O Magista no peito ou na nuca de toda camiseta."],
           ].map(([t, d]) => (
-            <div key={t} className="bg-breu p-8">
+            <div key={t} className="bg-breu p-8 max-md:p-5">
               <dt className="text-xs uppercase tracking-[.14em] text-osso/50">{t}</dt>
               <dd className="mt-3 text-lg leading-snug">{d}</dd>
             </div>
@@ -250,12 +253,12 @@ export default function App() {
 
       {/* Contato */}
       <footer id="contato" className="scroll-mt-6 border-t border-osso/10">
-        <div className="mx-auto max-w-7xl px-5 pb-10 pt-24 md:px-12 md:pt-32">
+        <div className="mx-auto max-w-7xl px-5 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-20 md:px-12 md:pt-32">
           <p className="max-w-2xl text-4xl font-medium leading-[1] tracking-[-.04em] md:text-6xl">
             Loja oficial na <span className="font-serif font-normal italic text-sangue">{LOJA.nome}.</span>
           </p>
           <p className="mt-6 max-w-lg text-lg text-osso/70">Escolha a peça aqui e finalize a compra na Loppi: pagamento, frete, produção e entrega ficam por conta da plataforma.</p>
-          <div className="mt-10 flex flex-wrap gap-4">
+          <div className="mt-10 flex flex-wrap gap-4 max-md:mt-8 max-md:gap-3 max-md:[&>a]:h-13 max-md:[&>a]:flex-auto max-md:[&>a]:justify-center">
             <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full bg-osso px-6 text-[15px] font-medium text-breu transition hover:-translate-y-px">
               Visitar a loja na {LOJA.nome}
             </a>
@@ -264,7 +267,7 @@ export default function App() {
             </a>
           </div>
           <SeloLoja className="mt-6 text-osso/50" />
-          <Logo className="mt-24 w-full text-osso/90" />
+          <Logo className="mt-24 max-md:mt-16 w-full text-osso/90" />
           <div className="mt-8 flex flex-wrap justify-between gap-4 text-xs uppercase tracking-[.14em] text-osso/40">
             <span>© {new Date().getFullYear()} O Magista</span>
             <span>Vista o que você conjura</span>

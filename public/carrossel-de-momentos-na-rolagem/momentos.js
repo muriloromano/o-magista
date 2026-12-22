@@ -56,9 +56,9 @@ function quadro(agora) {
   const celular = L < 760, n = fotos.length;
   const c = entre(e, .3, .96) * (n - 1), atual = Math.round(c);
   const margem = celular ? 16 : Math.max(16, Math.min(44, L * .029));
-  const util = L - margem * 2, vao = celular ? 10 : 14, topo = A * (celular ? .26 : .29), alto = A * .5, ganho = celular ? 1.9 : 2.2; // seis peças: a da vez abre mais
+  const util = L - margem * 2, vao = celular ? 10 : 14, topo = A * (celular ? .17 : .29), alto = A * (celular ? .56 : .5), ganho = celular ? 1.9 : 2.2; // seis peças: a da vez abre mais
   const pesos = fotos.map((_, i) => 1 + ganho * Math.max(0, 1 - Math.abs(i - c)));
-  const unidade = celular ? util * .74 / (1 + ganho) : (util - vao * (n - 1)) / pesos.reduce((s, p) => s + p, 0);
+  const unidade = celular ? util * .8 / (1 + ganho) : (util - vao * (n - 1)) / pesos.reduce((s, p) => s + p, 0);
   const inicios = [];
   let x = 0;
   for (let i = 0; i < n; i++) { inicios.push(x); x += pesos[i] * unidade + vao; }
@@ -80,6 +80,10 @@ function quadro(agora) {
     }
     Object.assign(foto.style, { left: `${esq}px`, top: `${cima}px`, width: `${larg}px`, height: `${alt}px`, opacity: opacidade, visibility: opacidade < .002 ? 'hidden' : '', transform: `${desloc} skewX(${-inclinar}deg)` });
     $('img', foto).style.transform = `translateX(${(i - c) * -3}%) scale(${1 + (i === 0 ? (1 - encolher) * .08 : 0) + Math.min(.08, Math.abs(velocidade) * .04)})`;
+    // No celular a foto mantém o tamanho da peça aberta, para a camiseta aparecer inteira na tela em pé.
+    const larga = celular ? Math.max(larg, unidade * (1 + ganho)) * 1.24 : 0;
+    $('img', foto).style.width = celular ? `${larga}px` : '';
+    $('img', foto).style.left = celular ? `${(larg - larga) / 2}px` : '';
     $('.tag', foto).style.opacity = encolher;
   });
 

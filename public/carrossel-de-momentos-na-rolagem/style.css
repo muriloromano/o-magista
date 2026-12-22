@@ -8,7 +8,7 @@
 :root{--ink:#f1efea;--paper:#111110;--mute:#9a968e;--line:#f1efea24}
 html{background:#111110;color:#f1efea;scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
-.card .ph{background:#1a1918}
+.card .ph{background:#e6e3dc}
 .card .ph:after{top:45%;background:linear-gradient(#0000,#000000b8)}
 .card img{filter:none}
 .tag{color:#111110;background:#f1efea;letter-spacing:.06em;text-transform:uppercase}
@@ -22,3 +22,14 @@ button:focus-visible{outline:2px solid #c8342e}
 
 /* Dentro do site: a página conduz a rolagem; a cena fica fixa no quadro. */
 html.embutido,html.embutido body{overflow:hidden;height:100%}
+/* Celular: peça maior, texto legível e números logo abaixo da barra do site. */
+@media (max-width:759px){
+.card img{object-fit:contain;max-width:none}
+.card .ph:after{top:68%}
+.pager{top:11vh;gap:20px}
+.m-cap{top:75.5vh}
+.m-num{font-size:44px}
+.m-lab{font-size:11.5px}
+.m-title{font-size:18px}
+.m-desc{font-size:14px;line-height:1.45;margin-top:6px}
+}

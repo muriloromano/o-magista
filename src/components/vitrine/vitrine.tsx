@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { CATEGORIAS, LOJA, formatarPreco, precoDe, type CategoriaId, type Produto, type TabelaId } from "@/data/produtos"
 import { DiagramaMedidas, TABELAS, TabelaMedidas, cm } from "./guia-medidas"
 
@@ -53,10 +53,10 @@ export function BotaoComprar({ produto, className = "", claro = true }: { produt
 
 /* ── card ──────────────────────────────────────────────────────────── */
 
-function CartaoProduto({ produto, onAbrir }: { produto: Produto; onAbrir: (p: Produto) => void }) {
+function CartaoProduto({ produto, onAbrir, noTrilho }: { produto: Produto; onAbrir: (p: Produto) => void; noTrilho: boolean }) {
   const [capa, verso] = produto.fotos
   return (
-    <article className="group flex flex-col">
+    <article className={"group flex flex-col " + (noTrilho ? "max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start" : "")}>
       <button
         type="button"
         onClick={() => onAbrir(produto)}
@@ -75,9 +75,9 @@ function CartaoProduto({ produto, onAbrir }: { produto: Produto; onAbrir: (p: Pr
         )}
       </button>
 
-      <div className="mt-5 flex items-start justify-between gap-4">
+      <div className="mt-5 flex items-start justify-between gap-4 max-sm:mt-4 max-sm:gap-3">
         <div className="min-w-0">
-          <h4 className="text-xl font-medium tracking-tight">{produto.nome}</h4>
+          <h4 className="text-xl font-medium leading-tight tracking-tight sm:leading-7">{produto.nome}</h4>
           <p className="mt-1 text-sm text-osso/55">{produto.modelo}</p>
         </div>
         <p className="shrink-0 pt-0.5 text-right text-xl font-medium tabular-nums">
@@ -85,20 +85,28 @@ function CartaoProduto({ produto, onAbrir }: { produto: Produto; onAbrir: (p: Pr
           {formatarPreco(produto.precoCentavos)}
         </p>
       </div>
-      <p className="mt-3 text-[15px] leading-relaxed text-osso/70">{produto.descricao}</p>
+      <p className={"mt-3 text-[15px] leading-relaxed text-osso/70 " + (noTrilho ? "max-sm:hidden" : "")}>{produto.descricao}</p>
 
-      <div className="mt-auto pt-6">
-        <div className="grid gap-3 min-[420px]:flex min-[420px]:flex-wrap min-[420px]:items-center">
-          <BotaoComprar produto={produto} />
+      <div className="mt-auto pt-6 max-sm:pt-4">
+        <div className="flex flex-wrap items-center gap-3 max-sm:gap-2">
+          <BotaoComprar produto={produto} className="max-sm:flex-auto max-sm:px-4" />
           <button
             type="button"
             onClick={() => onAbrir(produto)}
-            className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-osso/25 px-5 text-sm transition hover:bg-osso hover:text-breu"
+            aria-label={`${produto.medidas ? "Detalhes e medidas" : "Detalhes"} de ${produto.nome}`}
+            className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-osso/25 px-5 text-sm transition hover:bg-osso hover:text-breu max-sm:px-4"
           >
-            {produto.medidas ? "Detalhes e medidas" : "Detalhes"}
+            {produto.medidas ? (
+              <>
+                <span className="max-sm:hidden">Detalhes e medidas</span>
+                <span className="sm:hidden">Medidas</span>
+              </>
+            ) : (
+              "Detalhes"
+            )}
           </button>
         </div>
-        <SeloLoja className="mt-4 text-osso/50" />
+        <SeloLoja className="mt-4 text-osso/50 max-sm:hidden" />
       </div>
     </article>
   )
@@ -196,23 +204,48 @@ export function DetalheProduto({ produto, onFechar }: { produto: Produto | null;
 
 function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () => void }) {
   const [fi, setFi] = useState(0)
-  const foto = produto.fotos[fi]
+  const galeria = useRef<HTMLDivElement>(null)
+  const irPara = (i: number) => {
+    const g = galeria.current
+    if (g) g.scrollTo({ left: g.clientWidth * i, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+  }
   return (
-    <div role="dialog" aria-modal="true" aria-label={produto.nome} className="fixed inset-0 z-50 overflow-y-auto bg-breu/95 backdrop-blur-sm" onClick={onFechar}>
-      <div className="mx-auto flex min-h-full max-w-7xl items-center p-4 md:p-10">
+    <div role="dialog" aria-modal="true" aria-label={produto.nome} className="menu-entra fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-breu lg:bg-breu/95 lg:backdrop-blur-sm" onClick={onFechar}>
+      <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-osso/10 bg-breu/90 pl-5 pr-2 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden" onClick={(ev) => ev.stopPropagation()}>
+        <p className="truncate text-[15px] font-medium">{produto.nome}</p>
+        <button type="button" onClick={onFechar} aria-label="Fechar" className="grid h-13 w-12 shrink-0 place-items-center text-3xl font-light leading-none">
+          ×
+        </button>
+      </div>
+      <div className="mx-auto flex min-h-full max-w-7xl items-center p-5 max-lg:min-h-0 max-lg:pt-0 md:p-10 max-lg:md:pt-0">
         <div className="relative grid w-full gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-14" onClick={(ev) => ev.stopPropagation()}>
           <button
             type="button"
             onClick={onFechar}
             aria-label="Fechar"
-            className="absolute -top-1 right-0 z-10 grid h-10 w-10 place-items-center rounded-full border border-osso/25 bg-breu text-lg transition hover:bg-osso hover:text-breu lg:-right-2 lg:-top-2"
+            className="absolute -top-1 right-0 z-10 hidden h-10 w-10 place-items-center rounded-full border border-osso/25 bg-breu text-lg transition hover:bg-osso hover:text-breu lg:-right-2 lg:-top-2 lg:grid"
           >
             ×
           </button>
 
-          <div className="mt-12 self-start lg:sticky lg:top-10 lg:mt-0">
-            <div className="relative aspect-square overflow-hidden rounded-sm bg-[#e6e3dc]">
-              <img src={foto.src} alt={foto.alt} className="absolute inset-0 h-full w-full object-contain" />
+          <div className="min-w-0 self-start lg:sticky lg:top-10">
+            <div className="relative max-lg:-mx-5 max-lg:md:mx-0">
+              <div
+                ref={galeria}
+                onScroll={(ev) => setFi(Math.round(ev.currentTarget.scrollLeft / ev.currentTarget.clientWidth))}
+                tabIndex={0}
+                role="group"
+                aria-label={`Fotos de ${produto.nome}`}
+                className="sem-barra flex aspect-square snap-x snap-mandatory overflow-x-auto overscroll-x-contain bg-[#e6e3dc] md:rounded-sm"
+              >
+                {produto.fotos.map((f) => (
+                  <img key={f.src} src={f.src} alt={f.alt} className="h-full w-full shrink-0 snap-center object-contain" />
+                ))}
+              </div>
+              <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-breu/85 px-3 py-1 text-[11px] uppercase tracking-[.14em] text-osso max-md:left-5">
+                {produto.fotos[fi].rotulo}
+                {produto.fotos.length > 1 && <span className="ml-2 tabular-nums opacity-60">{fi + 1}/{produto.fotos.length}</span>}
+              </span>
             </div>
             {produto.fotos.length > 1 && (
               <div className="mt-3 flex gap-3" role="group" aria-label="Fotos">
@@ -220,7 +253,7 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
                   <button
                     key={f.src}
                     type="button"
-                    onClick={() => setFi(i)}
+                    onClick={() => irPara(i)}
                     aria-pressed={i === fi}
                     aria-label={`Ver foto: ${f.rotulo}`}
                     className={"relative aspect-square w-20 overflow-hidden rounded-sm bg-[#e6e3dc] ring-offset-2 ring-offset-breu transition " + (i === fi ? "ring-2 ring-osso" : "opacity-60 hover:opacity-100")}
@@ -232,7 +265,7 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
             )}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <p className="text-xs uppercase tracking-[.14em] text-osso/50">{CATEGORIAS.find((c) => c.id === produto.categoria)?.nome}</p>
             <h2 className="mt-3 text-4xl font-medium leading-none tracking-[-.03em] md:text-5xl">{produto.nome}</h2>
             <p className="mt-2 text-osso/60">{produto.modelo}</p>
@@ -263,8 +296,8 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
             </dl>
 
             <div className="mt-8">
-              <BotaoComprar produto={produto} className="w-full sm:w-auto" />
-              <p className="mt-4 text-sm leading-relaxed text-osso/60">
+              <BotaoComprar produto={produto} className="max-lg:hidden" />
+              <p className="text-sm lg:mt-4 leading-relaxed text-osso/60">
                 Você escolhe cor e tamanho, calcula o frete e paga na {LOJA.nome}, que também produz e envia a peça.
               </p>
               <SeloLoja className="mt-3 text-osso/70" />
@@ -274,11 +307,60 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
           </div>
         </div>
       </div>
+      {/* No celular o preço e a compra ficam sempre ao alcance do polegar. */}
+      <div className="sticky bottom-0 z-20 flex items-center justify-between gap-4 border-t border-osso/10 bg-breu/95 px-5 pb-[calc(env(safe-area-inset-bottom)+.75rem)] pt-3 backdrop-blur-md lg:hidden" onClick={(ev) => ev.stopPropagation()}>
+        <p className="whitespace-nowrap text-lg font-medium leading-tight tabular-nums">
+          {produto.precoPorTamanho && <span className="block text-xs font-normal text-osso/60">a partir de</span>}
+          {formatarPreco(produto.precoCentavos)}
+        </p>
+        <BotaoComprar produto={produto} className="max-w-64 flex-1" />
+      </div>
     </div>
   )
 }
 
 /* ── seção da coleção ──────────────────────────────────────────────── */
+
+/** No celular, várias peças viram um trilho que desliza de lado; no computador, a grade de sempre. */
+function Trilho({ itens, onAbrir }: { itens: Produto[]; onAbrir: (p: Produto) => void }) {
+  const [atual, setAtual] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const desliza = itens.length > 1
+  const medir = () => {
+    const t = ref.current
+    if (!t) return
+    const curso = t.scrollWidth - t.clientWidth
+    if (curso > 0) setAtual(Math.round((t.scrollLeft / curso) * (itens.length - 1)))
+  }
+  return (
+    <>
+      <div
+        ref={ref}
+        onScroll={desliza ? medir : undefined}
+        className={
+          "mt-10 gap-x-8 gap-y-16 max-sm:mt-6 sm:grid sm:grid-cols-2 lg:grid-cols-3 " +
+          (desliza ? "sem-barra max-sm:-mx-5 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:gap-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-5" : "grid")
+        }
+      >
+        {itens.map((p) => (
+          <CartaoProduto key={p.id} produto={p} onAbrir={onAbrir} noTrilho={desliza} />
+        ))}
+      </div>
+      {desliza && (
+        <div className="mt-6 flex items-center gap-4 sm:hidden" aria-hidden="true">
+          <div className="flex flex-1 gap-1.5">
+            {itens.map((p, i) => (
+              <span key={p.id} className={"h-0.5 flex-1 rounded-full transition-colors duration-300 " + (i === atual ? "bg-sangue" : "bg-osso/15")} />
+            ))}
+          </div>
+          <span className="text-xs tabular-nums text-osso/55">
+            {atual + 1} / {itens.length}
+          </span>
+        </div>
+      )}
+    </>
+  )
+}
 
 export function Vitrine({ produtos, onAbrir }: { produtos: Produto[]; onAbrir: (p: Produto) => void }) {
   const [cat, setCat] = useState<CategoriaId | "todas">("todas")
@@ -288,14 +370,14 @@ export function Vitrine({ produtos, onAbrir }: { produtos: Produto[]; onAbrir: (
 
   return (
     <>
-      <div className="mt-12 flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
+      <div className="sem-barra mt-12 flex gap-2 max-sm:-mx-5 max-sm:mt-8 max-sm:overflow-x-auto max-sm:px-5 sm:flex-wrap" role="group" aria-label="Filtrar por categoria">
         {[{ id: "todas" as const, nome: "Tudo" }, ...CATEGORIAS].map((c) => (
           <button
             key={c.id}
             type="button"
             onClick={() => setCat(c.id)}
             aria-pressed={cat === c.id}
-            className={"h-10 rounded-full border px-5 text-sm transition " + (cat === c.id ? "border-osso bg-osso text-breu" : "border-osso/25 hover:border-osso/60")}
+            className={"h-10 shrink-0 whitespace-nowrap rounded-full border px-5 text-sm transition max-sm:h-11 " + (cat === c.id ? "border-osso bg-osso text-breu" : "border-osso/25 hover:border-osso/60")}
           >
             {c.nome}
             <span className="ml-2 tabular-nums opacity-60">
@@ -306,16 +388,12 @@ export function Vitrine({ produtos, onAbrir }: { produtos: Produto[]; onAbrir: (
       </div>
 
       {grupos.map((g) => (
-        <div key={g.id} id={g.id} className="mt-16 scroll-mt-8">
+        <div key={g.id} id={g.id} className="mt-16 scroll-mt-8 max-sm:mt-12 max-sm:scroll-mt-20">
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-osso/10 pb-4">
             <h3 className="text-2xl font-medium tracking-tight md:text-3xl">{g.nome}</h3>
             <p className="text-sm text-osso/55">{g.descricao}</p>
           </div>
-          <div className="mt-10 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-            {g.itens.map((p) => (
-              <CartaoProduto key={p.id} produto={p} onAbrir={onAbrir} />
-            ))}
-          </div>
+          <Trilho itens={g.itens} onAbrir={onAbrir} />
         </div>
       ))}
     </>

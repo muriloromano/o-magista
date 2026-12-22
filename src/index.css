@@ -39,3 +39,103 @@ body {
     animation: none;
   }
 }
+
+/* Quanto a página rola enquanto o carrossel das peças fica preso na tela. */
+:root {
+  --rolagem-carrossel: 560svh;
+}
+
+.sem-barra {
+  scrollbar-width: none;
+}
+.sem-barra::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.menu-entra {
+  animation: surgir 0.25s ease-out;
+}
+.menu-item {
+  animation: surgir 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* ── celular ─────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  :root {
+    --rolagem-carrossel: 430svh;
+  }
+  /* O menu do celular ocupa o canto direito; o texto acima do título sumia sobre a barba do mago. */
+  .hero-principal .sh-links {
+    margin-right: 40px;
+  }
+  .hero-principal .sh-navcta,
+  .hero-principal .sh-eyebrow {
+    display: none;
+  }
+  .hero-principal .sh-theme {
+    width: 44px;
+    height: 44px;
+    border-color: transparent;
+  }
+  .hero-principal .sh-nav {
+    padding-top: calc(env(safe-area-inset-top) + 8px);
+  }
+  .hero-principal .sh-h1 {
+    font-size: clamp(40px, 14.5cqw, 68px);
+  }
+  .hero-principal .sh-content {
+    gap: 20px;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
+  }
+  /* Telas baixas (barra do navegador aberta): o mago some num degradê atrás do título. */
+  .hero-principal.sh-root {
+    min-height: 700px;
+  }
+  .hero-principal .sh-content::before {
+    content: "";
+    position: absolute;
+    inset: -56px 0 0;
+    z-index: -1;
+    background: linear-gradient(transparent, var(--sh-bg) 110px);
+    pointer-events: none;
+  }
+  .hero-principal .sh-ctas {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .hero-principal .sh-btn {
+    height: 52px;
+    white-space: nowrap;
+  }
+  @media (max-width: 359px) {
+    .hero-principal .sh-btn {
+      padding: 0 18px;
+    }
+    .hero-principal .sh-txt svg {
+      display: none;
+    }
+  }
+
+  /* Blocos surgem de leve ao entrar na tela, onde o navegador permite. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .surge {
+        animation: surgir linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 45%;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-entra,
+  .menu-item {
+    animation: none;
+  }
+}
