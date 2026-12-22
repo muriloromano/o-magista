@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/(produto|colecao)/:slug", "destination": "/index.html" }]
+}

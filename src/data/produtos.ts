@@ -1,5 +1,6 @@
 /**
- * Catálogo da O Magista — fonte única dos produtos do site.
+ * Catálogo de reserva, com venda na Loppi. Só aparece enquanto a loja na YouDraw está vazia
+ * ou fora do ar (ver src/lib/catalogo.ts). Os produtos da YouDraw são cadastrados no painel deles.
  *
  * Para cadastrar uma peça nova, alterar um preço ou trocar um link, edite só este arquivo.
  * A venda (variações, frete, pagamento e entrega) acontece na Loppi: o site é a vitrine.
@@ -86,9 +87,9 @@ export const PRODUTOS: Produto[] = [
     tamanhos: ["PP", "P", "M", "G", "GG", "G1", "G2", "G3"],
     medidas: "suedine",
     fotos: [
-      { src: "img/loppi/gato-branca-1.jpg", alt: "Camiseta oversized off-white com gato preto eriçado e faca no rabo, frente", rotulo: "Off-White" },
-      { src: "img/loppi/gato-1.jpg", alt: "Camiseta oversized preta com gato eriçado em vermelho e faca no rabo, frente", rotulo: "Preto" },
-      { src: "img/loppi/gato-2.jpg", alt: "Costas da camiseta preta com o logo O Magista em vermelho na nuca", rotulo: "Costas" },
+      { src: "/img/loppi/gato-branca-1.jpg", alt: "Camiseta oversized off-white com gato preto eriçado e faca no rabo, frente", rotulo: "Off-White" },
+      { src: "/img/loppi/gato-1.jpg", alt: "Camiseta oversized preta com gato eriçado em vermelho e faca no rabo, frente", rotulo: "Preto" },
+      { src: "/img/loppi/gato-2.jpg", alt: "Costas da camiseta preta com o logo O Magista em vermelho na nuca", rotulo: "Costas" },
     ],
     ativo: true,
   },
@@ -107,8 +108,8 @@ export const PRODUTOS: Produto[] = [
     tamanhos: ["P", "M", "G", "GG", "G2", "G3"],
     medidas: "texture",
     fotos: [
-      { src: "img/loppi/baphomet-premium-2.jpg", alt: "Costas da camiseta bege com o Baphomet na moldura barroca", rotulo: "Costas" },
-      { src: "img/loppi/baphomet-premium-1.jpg", alt: "Frente da camiseta bege com o logo O Magista no peito", rotulo: "Frente" },
+      { src: "/img/loppi/baphomet-premium-2.jpg", alt: "Costas da camiseta bege com o Baphomet na moldura barroca", rotulo: "Costas" },
+      { src: "/img/loppi/baphomet-premium-1.jpg", alt: "Frente da camiseta bege com o logo O Magista no peito", rotulo: "Frente" },
     ],
     ativo: true,
   },
@@ -127,8 +128,8 @@ export const PRODUTOS: Produto[] = [
     tamanhos: ["P", "M", "G", "GG", "G2", "G3"],
     medidas: "texture",
     fotos: [
-      { src: "img/loppi/bruxa-2.jpg", alt: "Costas da camiseta off-white com a bruxa dançando com o bode", rotulo: "Costas" },
-      { src: "img/loppi/bruxa-1.jpg", alt: "Frente da camiseta off-white com o logo O Magista no peito", rotulo: "Frente" },
+      { src: "/img/loppi/bruxa-2.jpg", alt: "Costas da camiseta off-white com a bruxa dançando com o bode", rotulo: "Costas" },
+      { src: "/img/loppi/bruxa-1.jpg", alt: "Frente da camiseta off-white com o logo O Magista no peito", rotulo: "Frente" },
     ],
     ativo: true,
   },
@@ -147,8 +148,8 @@ export const PRODUTOS: Produto[] = [
     tamanhos: ["PP", "P", "M", "G", "GG", "G1", "G2", "G3"],
     medidas: "suedine",
     fotos: [
-      { src: "img/loppi/baphomet-2.jpg", alt: "Costas da camiseta off-white com o Baphomet na moldura barroca", rotulo: "Costas" },
-      { src: "img/loppi/baphomet-1.jpg", alt: "Frente da camiseta off-white com o logo O Magista no peito", rotulo: "Frente" },
+      { src: "/img/loppi/baphomet-2.jpg", alt: "Costas da camiseta off-white com o Baphomet na moldura barroca", rotulo: "Costas" },
+      { src: "/img/loppi/baphomet-1.jpg", alt: "Frente da camiseta off-white com o logo O Magista no peito", rotulo: "Frente" },
     ],
     ativo: true,
   },
@@ -167,8 +168,8 @@ export const PRODUTOS: Produto[] = [
     tamanhos: ["Único"],
     medidas: null,
     fotos: [
-      { src: "img/loppi/ecobag-1.jpg", alt: "Ecobag bege com a bruxa dançando com o bode", rotulo: "Frente" },
-      { src: "img/loppi/ecobag-2.jpg", alt: "Verso da ecobag bege com o logo O Magista", rotulo: "Verso" },
+      { src: "/img/loppi/ecobag-1.jpg", alt: "Ecobag bege com a bruxa dançando com o bode", rotulo: "Frente" },
+      { src: "/img/loppi/ecobag-2.jpg", alt: "Verso da ecobag bege com o logo O Magista", rotulo: "Verso" },
     ],
     ativo: true,
   },
@@ -187,7 +188,7 @@ export const PRODUTOS: Produto[] = [
     cores: ["Natural"],
     tamanhos: ["15 × 20", "20 × 30", "30 × 40", "40 × 60", "60 × 90"],
     medidas: "placa",
-    fotos: [{ src: "img/loppi/quadro-gato-1.jpg", alt: "Placa decorativa branca com o gato preto e a frase Gato preto dá azar, para quem merece", rotulo: "Quadro" }],
+    fotos: [{ src: "/img/loppi/quadro-gato-1.jpg", alt: "Placa decorativa branca com o gato preto e a frase Gato preto dá azar, para quem merece", rotulo: "Quadro" }],
     ativo: true,
   },
 ]

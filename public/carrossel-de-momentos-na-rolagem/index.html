@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<!-- Adaptado para O Magista: uma foto por peça da Primeira Edição. Os textos seguem src/data/produtos.ts; ao mudar um produto lá, atualize aqui também. -->
+<!-- Adaptado para O Magista: uma foto por peça da Primeira Edição. Estas são as peças de reserva (textos de src/data/produtos.ts); com a YouDraw ativa, pecas.js as troca pelas da API. -->
 <section class="momentos" aria-label="As peças da Primeira Edição"><div class="presa">
 <div class="moments">
 <figure class="card" data-k="0" data-tag="Camiseta oversized · R$ 150,00" data-palavra="Gato" data-titulo="Oversized Gato" data-texto="Pelo eriçado, dentes à mostra e uma faca na ponta do rabo. Não é mau agouro, é instinto de defesa."><div class="ph"><img src="../img/loppi/gato-branca-1.jpg" alt="Camiseta oversized off-white com gato preto eriçado e faca no rabo"></div><figcaption><span class="tag">Gato</span></figcaption></figure>
@@ -23,6 +23,7 @@
 <div class="m-cap"><p class="m-title" id="mTitle"></p><p class="m-desc" id="mDesc"></p></div></div>
 </div></section>
 <script type="module">
+import './pecas.js';
 import './momentos.js';
 </script>
 </body>

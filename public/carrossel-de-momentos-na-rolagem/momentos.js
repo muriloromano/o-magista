@@ -27,7 +27,7 @@ function escrever(i) {
   ativo = i;
   const d = fotos[i].dataset;
   leitura.classList.add('swap');
-  numero.innerHTML = `<span>${d.palavra}</span>`;
+  numero.replaceChildren(Object.assign(document.createElement('span'), { textContent: d.palavra }));
   rotulo.textContent = d.tag;
   titulo.textContent = d.titulo;
   descricao.textContent = d.texto;

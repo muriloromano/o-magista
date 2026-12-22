@@ -16,13 +16,16 @@ export type CarrosselDeMomentosNaRolagemProps = {
   /** Quanto a página rola enquanto o quadro fica preso (ex.: "420svh"). Sem isso, a cena rola dentro do quadro. */
   rolagem?: string;
   className?: string;
+  /** Adaptado (O Magista): peças vindas da API. Sem isso, a cena usa as que estão escritas no index.html. */
+  pecas?: { palavra: string; titulo: string; tag: string; imagem: string }[];
 };
 
 export default function CarrosselDeMomentosNaRolagem({
-  src = "carrossel-de-momentos-na-rolagem/index.html",
+  src = "/carrossel-de-momentos-na-rolagem/index.html",
   altura = "min(100svh, 800px)",
   rolagem,
   className = "",
+  pecas,
 }: CarrosselDeMomentosNaRolagemProps) {
   const quadro = (
     <iframe
@@ -37,7 +40,7 @@ export default function CarrosselDeMomentosNaRolagem({
 
   if (rolagem) {
     return (
-      <div data-momentos className={`relative w-full ${className}`} style={{ height: rolagem }}>
+      <div data-momentos data-pecas={pecas && JSON.stringify(pecas)} className={`relative w-full ${className}`} style={{ height: rolagem }}>
         <div className="sticky top-0 isolate w-full overflow-hidden" style={{ height: altura, minHeight: "420px" }}>
           {quadro}
         </div>

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { LOJA } from "@/data/produtos"
 
 const LINKS = [
   { nome: "Loja", href: "#primeira-edicao" },
@@ -9,7 +8,7 @@ const LINKS = [
 ]
 
 /** Navegação do celular: barra que aparece depois do hero e menu em tela cheia. No computador não aparece. */
-export function MenuCelular({ logo }: { logo: ReactNode }) {
+export function MenuCelular({ logo, loja }: { logo: ReactNode; loja?: { nome: string; url: string } }) {
   const [aberto, setAberto] = useState(false)
   const [passouHero, setPassouHero] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
@@ -103,9 +102,15 @@ export function MenuCelular({ logo }: { logo: ReactNode }) {
               ))}
             </ul>
           </nav>
-          <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="flex h-14 shrink-0 items-center justify-center rounded-full fundo-osso text-base font-medium">
-            Visitar a loja na {LOJA.nome}
-          </a>
+          {loja ? (
+            <a href={loja.url} target="_blank" rel="noopener noreferrer" className="flex h-14 shrink-0 items-center justify-center rounded-full fundo-osso text-base font-medium">
+              Visitar a loja na {loja.nome}
+            </a>
+          ) : (
+            <a href="#primeira-edicao" onClick={() => setAberto(false)} className="flex h-14 shrink-0 items-center justify-center rounded-full fundo-osso text-base font-medium">
+              Ver as peças
+            </a>
+          )}
         </div>
       )}
     </div>

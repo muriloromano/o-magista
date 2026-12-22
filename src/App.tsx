@@ -1,10 +1,15 @@
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import HeroEsculturaLiquida from "@/components/integra/hero-escultura-liquida"
 import CarrosselDeMomentosNaRolagem from "@/components/integra/carrossel-de-momentos-na-rolagem"
 import { BotaoComprar, DetalheProduto, SeloLoja, Vitrine } from "@/components/vitrine/vitrine"
 import { MenuCelular } from "@/components/menu-celular"
 import { COLECOES, LOJA, formatarPreco, type Produto } from "@/data/produtos"
-import { useProdutos } from "@/lib/catalogo"
+import { useCatalogo } from "@/lib/catalogo"
+import { irPara, useRota } from "@/lib/rota"
+import { BotaoCarrinho, Carrinho } from "@/components/loja/carrinho"
+import { ProdutoYoudraw } from "@/components/loja/produto-youdraw"
+import { VitrineYoudraw } from "@/components/loja/vitrine-youdraw"
+import type { ProdutoCard } from "@/lib/youdraw"
 
 /* Troque pelo link real do Instagram da marca. */
 const INSTAGRAM_URL = "#"
@@ -13,7 +18,7 @@ const INSTAGRAM_URL = "#"
 
 /** Logo branco. No tema claro do hero, a navegação inteira é invertida e ele sai preto. */
 function Logo({ className = "" }: { className?: string }) {
-  return <img src="img/logo-light.png" alt="O Magista" draggable={false} className={"inline-block object-contain align-middle " + className} style={{ aspectRatio: "900 / 327" }} />
+  return <img src="/img/logo-light.png" alt="O Magista" draggable={false} className={"inline-block object-contain align-middle " + className} style={{ aspectRatio: "900 / 327" }} />
 }
 
 function Estrela({ className = "" }: { className?: string }) {
@@ -46,23 +51,56 @@ function Faixa() {
   )
 }
 
+/** Peças da API no formato do carrossel. A palavra grande é a mais marcante do título ("Oversized Gato" vira "Gato"). */
+function paraCarrossel(produtos: ProdutoCard[]) {
+  return produtos
+    .filter((p) => p.imagem_url && p.disponivel)
+    .slice(0, 6)
+    .map((p) => ({
+      palavra: p.titulo.split(/\s+/).find((t) => t.length > 2 && !/^(camisetas?|camisas?|oversized|premium)$/i.test(t)) ?? p.titulo,
+      titulo: p.titulo,
+      tag: (p.preco_max_centavos > p.preco_min_centavos ? "a partir de " : "") + formatarPreco(p.preco_min_centavos),
+      imagem: p.imagem_url!,
+    }))
+}
+
+const POLITICAS = { trocas: "Trocas", envio: "Envio", privacidade: "Privacidade", termos: "Termos" } as const
+
 export default function App() {
-  const produtos = useProdutos()
+  const catalogo = useCatalogo()
+  const rota = useRota()
+  const [carrinho, setCarrinho] = useState(false)
+  const yd = catalogo.fonte === "youdraw" ? catalogo : null
+  const loppi = catalogo.fonte === "loppi"
+  const produtos = catalogo.fonte === "loppi" ? catalogo.produtos : []
+  const pecas = yd ? paraCarrossel(yd.produtos) : undefined
+  const parcelamento = yd?.loja?.parcelamento
+  /* Fechar um produto aberto a partir de uma coleção não pode perder o filtro. */
+  const [filtro, setFiltro] = useState(rota.tipo === "colecao" ? rota.slug : "")
+  if (rota.tipo === "colecao" && filtro !== rota.slug) setFiltro(rota.slug)
+  if (rota.tipo === "inicio" && filtro) setFiltro("")
+  const pronto = catalogo.fonte !== "carregando"
+  const [chegouPorColecao] = useState(rota.tipo === "colecao")
+  useEffect(() => {
+    if (pronto && chegouPorColecao) document.getElementById("primeira-edicao")?.scrollIntoView({ behavior: "instant" })
+  }, [pronto, chegouPorColecao])
   const [aberto, setAberto] = useState<Produto | null>(null)
   const fechar = useCallback(() => setAberto(null), [])
   const colecao = COLECOES[0]
   const daColecao = produtos.filter((p) => p.colecao === colecao.id)
   const gato = produtos.find((p) => p.id === "oversized-gato")
+  const gatoYd = yd?.produtos.find((p) => p.disponivel && /gato/i.test(p.titulo) && !/quadro|placa|ecobag|p[oô]ster/i.test(p.titulo))
+  const total = yd ? yd.produtos.length : daColecao.length
 
   return (
     <div className="bg-breu font-sans text-osso">
-      <MenuCelular logo={<Logo className="h-8" />} />
+      <MenuCelular logo={<Logo className="h-8" />} loja={loppi ? LOJA : undefined} />
       <HeroEsculturaLiquida
         className="hero-principal"
-        src="img/mago-light.png"
-        darkSrc="img/mago-dark.png"
-        mobileSrc="img/mago-light.png"
-        mobileDarkSrc="img/mago-dark.png"
+        src="/img/mago-light.png"
+        darkSrc="/img/mago-dark.png"
+        mobileSrc="/img/mago-light.png"
+        mobileDarkSrc="/img/mago-dark.png"
         imageAlt="Gravura de um mago de capuz e barba longa, fumando; a fumaça sobe em espirais"
         theme="dark"
         background="#ECEAE5"
@@ -95,7 +133,11 @@ export default function App() {
 
       {/* As peças da Primeira Edição, uma a uma, guiadas pela rolagem */}
       <section aria-label="As peças da Primeira Edição" className="bg-breu">
-        <CarrosselDeMomentosNaRolagem altura="100svh" rolagem="var(--rolagem-carrossel)" />
+        {pronto ? (
+          (loppi || (pecas && pecas.length > 1)) && <CarrosselDeMomentosNaRolagem altura="100svh" rolagem="var(--rolagem-carrossel)" pecas={pecas} />
+        ) : (
+          <div style={{ height: "var(--rolagem-carrossel)" }} />
+        )}
       </section>
 
       {/* O Magista — Primeira Edição (loja) */}
@@ -103,7 +145,7 @@ export default function App() {
         <div className="flex flex-wrap items-end justify-between gap-8 max-md:gap-6">
           <div>
             <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-osso/60">
-              <span className="h-px w-7 bg-current" /> Loja oficial · {daColecao.length} peças
+              <span className="h-px w-7 bg-current" /> Loja oficial{total > 0 && ` · ${total} ${total === 1 ? "peça" : "peças"}`}
             </p>
             <h2 id="titulo-edicao" className="mt-5 text-[clamp(2.75rem,14vw,4rem)] font-medium leading-[.95] tracking-[-.04em] md:text-7xl">
               O Magista —
@@ -112,6 +154,7 @@ export default function App() {
             </h2>
             <p className="mt-6 max-w-lg text-lg text-osso/70 max-md:mt-4 max-md:text-base">{colecao.chamada}</p>
           </div>
+          {loppi && (
           <div className="max-w-xs rounded-sm border border-osso/10 p-5 max-md:w-full max-md:max-w-none max-md:p-4">
             <SeloLoja className="text-osso" />
             <p className="mt-3 text-sm leading-relaxed text-osso/60">
@@ -121,15 +164,30 @@ export default function App() {
               Ver a loja na {LOJA.nome}
             </a>
           </div>
+          )}
+          {yd && (
+            <div className="max-w-xs rounded-sm border border-osso/10 p-5 max-md:w-full max-md:max-w-none max-md:p-4">
+              <p className="text-xs uppercase tracking-[.12em]">Pix ou cartão</p>
+              <p className="mt-3 text-sm leading-relaxed text-osso/60">
+                {parcelamento && parcelamento.sem_juros > 1 ? `Em até ${parcelamento.sem_juros}x sem juros. ` : ""}O frete é calculado no checkout, antes de pagar.
+              </p>
+            </div>
+          )}
         </div>
 
-        <Vitrine produtos={daColecao} onAbrir={setAberto} />
+        {loppi && <Vitrine produtos={daColecao} onAbrir={setAberto} />}
+        {yd && <VitrineYoudraw produtos={yd.produtos} colecoes={yd.colecoes} atual={filtro} />}
+        {!loppi && !yd && (
+          <p className="mt-16 text-lg text-osso/70" role="status">
+            {catalogo.fonte === "indisponivel" ? catalogo.mensagem : "Carregando as peças…"}
+          </p>
+        )}
       </section>
 
       {/* Gato Preto */}
       <section id="gato" className="scroll-mt-6 max-md:scroll-mt-15 fundo-osso">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 md:grid-cols-[1.1fr_1fr] md:px-12 md:py-32 max-md:gap-8">
-          <img src="img/loppi/gato-branca-1.jpg" alt="Camiseta oversized off-white com um gato preto eriçado e uma faca na ponta do rabo" loading="lazy" className="aspect-square w-full rounded-sm object-cover invert max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none max-md:rounded-none" />
+          <img src="/img/loppi/gato-branca-1.jpg" alt="Camiseta oversized off-white com um gato preto eriçado e uma faca na ponta do rabo" loading="lazy" className="aspect-square w-full rounded-sm object-cover invert max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none max-md:rounded-none" />
           <div>
             <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-osso/60">
               <span className="h-px w-7 bg-current" /> Estampa no peito
@@ -151,6 +209,16 @@ export default function App() {
                 </span>
               </div>
             )}
+            {gatoYd && (
+              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <button type="button" onClick={() => irPara("produto", gatoYd.slug)} className="inline-flex h-12 items-center rounded-full bg-breu px-6 text-[15px] font-medium text-osso invert transition hover:-translate-y-px">
+                  Comprar
+                </button>
+                <span className="text-sm text-osso/60">
+                  {gatoYd.titulo} · {formatarPreco(gatoYd.preco_min_centavos)}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -165,10 +233,10 @@ export default function App() {
             <Estrela className="mt-10 h-16 w-10 text-sangue max-md:hidden" />
             <div className="mt-10 max-md:-mx-5 max-md:mt-4">
               <HeroEsculturaLiquida
-                src="img/mago-manifesto.png"
-                darkSrc="img/mago-manifesto.png"
-                mobileSrc="img/mago-manifesto.png"
-                mobileDarkSrc="img/mago-manifesto.png"
+                src="/img/mago-manifesto.png"
+                darkSrc="/img/mago-manifesto.png"
+                mobileSrc="/img/mago-manifesto.png"
+                mobileDarkSrc="/img/mago-manifesto.png"
                 imageAlt="Gravura de um mago de capuz olhando para o alto, fumando; a fumaça sobe em espirais"
                 theme="dark"
                 darkBackground="#111110"
@@ -241,18 +309,43 @@ export default function App() {
       <footer id="contato" className="scroll-mt-6 border-t border-osso/10">
         <div className="mx-auto max-w-7xl px-5 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-20 md:px-12 md:pt-32">
           <p className="max-w-2xl text-4xl font-medium leading-[1] tracking-[-.04em] md:text-6xl">
-            Loja oficial na <span className="font-serif font-normal italic text-sangue">{LOJA.nome}.</span>
+            {loppi ? "Loja oficial na " : "Faça do seu estilo "}
+            <span className="font-serif font-normal italic text-sangue">{loppi ? `${LOJA.nome}.` : "um ritual."}</span>
           </p>
-          <p className="mt-6 max-w-lg text-lg text-osso/70">Escolha a peça aqui e finalize a compra na Loppi: pagamento, frete, produção e entrega ficam por conta da plataforma.</p>
+          <p className="mt-6 max-w-lg text-lg text-osso/70">
+            {loppi ? "Escolha a peça aqui e finalize a compra na Loppi: pagamento, frete, produção e entrega ficam por conta da plataforma." : "Escolha a peça, coloque no carrinho e pague com Pix ou cartão."}
+          </p>
           <div className="mt-10 flex flex-wrap gap-4 max-md:mt-8 max-md:gap-3 max-md:[&>a]:h-13 max-md:[&>a]:flex-auto max-md:[&>a]:justify-center">
-            <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full fundo-osso px-6 text-[15px] font-medium transition hover:-translate-y-px">
-              Visitar a loja na {LOJA.nome}
-            </a>
+            {loppi ? (
+              <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full fundo-osso px-6 text-[15px] font-medium transition hover:-translate-y-px">
+                Visitar a loja na {LOJA.nome}
+              </a>
+            ) : (
+              <a href="#primeira-edicao" className="inline-flex h-12 items-center rounded-full fundo-osso px-6 text-[15px] font-medium transition hover:-translate-y-px">
+                Ver as peças
+              </a>
+            )}
             <a href={INSTAGRAM_URL} className="inline-flex h-12 items-center rounded-full border border-osso/25 px-6 text-[15px] transition hover:bg-osso hover:text-breu">
               Instagram
             </a>
           </div>
-          <SeloLoja className="mt-6 text-osso/50" />
+          {loppi && <SeloLoja className="mt-6 text-osso/50" />}
+          {yd?.loja?.politicas && (
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-osso/60">
+              {(Object.keys(POLITICAS) as (keyof typeof POLITICAS)[]).map((k) => {
+                const url = yd.loja?.politicas?.[k]
+                return (
+                  url && (
+                    <li key={k}>
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-osso">
+                        {POLITICAS[k]}
+                      </a>
+                    </li>
+                  )
+                )
+              })}
+            </ul>
+          )}
           <Logo className="mt-24 max-md:mt-16 w-full opacity-90" />
           <div className="mt-8 flex flex-wrap justify-between gap-4 text-xs uppercase tracking-[.14em] text-osso/40">
             <span>© {new Date().getFullYear()} O Magista</span>
@@ -262,6 +355,9 @@ export default function App() {
       </footer>
 
       <DetalheProduto produto={aberto} onFechar={fechar} />
+      {yd && rota.tipo === "produto" && <ProdutoYoudraw key={rota.slug} slug={rota.slug} loja={yd.loja} onAdicionado={() => setCarrinho(true)} />}
+      {yd && !carrinho && rota.tipo !== "produto" && <BotaoCarrinho onAbrir={() => setCarrinho(true)} />}
+      {yd && carrinho && <Carrinho onFechar={() => setCarrinho(false)} />}
     </div>
   )
 }

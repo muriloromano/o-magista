@@ -1,60 +1,45 @@
 /**
- * Camada entre o site e a origem dos produtos.
+ * De onde vêm as peças do site.
  *
- * Hoje os produtos vêm do cadastro local (src/data/produtos.ts). A Loppi não oferece uma API
- * pública de catálogo, então o site não simula carrinho nem checkout: cada produto leva ao
- * link oficial da Loppi.
+ * A fonte principal é a YouDraw: assim que houver um produto publicado no painel, o site inteiro
+ * (carrossel, loja, carrinho e checkout) passa a usar o catálogo de lá.
  *
- * Integração futura: quando houver uma API (ou um feed/planilha exportada pela Loppi), crie
- * uma nova `FonteCatalogo` que busque os dados e devolva `Produto[]`, e troque `fonteAtiva`
- * abaixo. Os componentes da vitrine não precisam mudar. O campo `loppiHandle` de cada produto
- * é a chave para casar o cadastro local com os dados remotos (preço, estoque, fotos).
+ * Enquanto a loja na YouDraw está vazia ou não responde, a reserva mostra o cadastro local
+ * (src/data/produtos.ts) com os links da Loppi, para o site nunca ficar sem nada à venda.
+ * Quando a mudança para a YouDraw terminar, troque RESERVA_LOPPI para false.
  */
 import { useEffect, useState } from "react"
 import { PRODUTOS, type Produto } from "@/data/produtos"
+import { buscarLoja, listarColecoes, listarProdutos, type Colecao, type DadosDaLoja, type ProdutoCard } from "@/lib/youdraw"
 
-export interface FonteCatalogo {
-  nome: string
-  listarProdutos(): Promise<Produto[]>
+const RESERVA_LOPPI = true
+
+export type Catalogo =
+  | { fonte: "carregando" }
+  | { fonte: "youdraw"; produtos: ProdutoCard[]; colecoes: Colecao[]; loja: DadosDaLoja | null }
+  | { fonte: "loppi"; produtos: Produto[] }
+  | { fonte: "indisponivel"; mensagem: string }
+
+const reserva = (mensagem: string): Catalogo =>
+  RESERVA_LOPPI ? { fonte: "loppi", produtos: PRODUTOS.filter((p) => p.ativo) } : { fonte: "indisponivel", mensagem }
+
+async function carregar(): Promise<Catalogo> {
+  try {
+    const [produtos, colecoes, loja] = await Promise.all([listarProdutos(), listarColecoes().catch(() => []), buscarLoja().catch(() => null)])
+    return produtos.length ? { fonte: "youdraw", produtos, colecoes, loja } : reserva("As peças chegam em breve.")
+  } catch {
+    return reserva("A loja está fora do ar por um instante. Tente de novo daqui a pouco.")
+  }
 }
 
-/** Cadastro manual, mantido em src/data/produtos.ts. */
-export const fonteLocal: FonteCatalogo = {
-  nome: "cadastro local",
-  async listarProdutos() {
-    return PRODUTOS.filter((p) => p.ativo)
-  },
-}
-
-/*
- * Exemplo de fonte remota, para quando existir um endpoint oficial:
- *
- * export const fonteLoppi: FonteCatalogo = {
- *   nome: "Loppi",
- *   async listarProdutos() {
- *     const remotos = await fetch(URL_DA_API).then((r) => r.json())
- *     // casar por loppiHandle e sobrescrever preço/estoque do cadastro local
- *     return PRODUTOS.filter((p) => p.ativo).map((p) => ({ ...p, ...mapear(remotos[p.loppiHandle]) }))
- *   },
- * }
- */
-
-const fonteAtiva: FonteCatalogo = fonteLocal
-
-/** Produtos ativos. Começa com o cadastro local, para a vitrine nunca aparecer vazia. */
-export function useProdutos() {
-  const [produtos, setProdutos] = useState<Produto[]>(() => PRODUTOS.filter((p) => p.ativo))
+export function useCatalogo(): Catalogo {
+  const [catalogo, setCatalogo] = useState<Catalogo>({ fonte: "carregando" })
   useEffect(() => {
     let vivo = true
-    fonteAtiva
-      .listarProdutos()
-      .then((lista) => vivo && setProdutos(lista))
-      .catch(() => {
-        /* mantém o cadastro local se a fonte remota falhar */
-      })
+    carregar().then((c) => vivo && setCatalogo(c))
     return () => {
       vivo = false
     }
   }, [])
-  return produtos
+  return catalogo
 }

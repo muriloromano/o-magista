@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { CATEGORIAS, LOJA, formatarPreco, precoDe, type CategoriaId, type Produto, type TabelaId } from "@/data/produtos"
 import { DiagramaMedidas, TABELAS, TabelaMedidas, cm } from "./guia-medidas"
 
@@ -322,7 +322,7 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
 /* ── seção da coleção ──────────────────────────────────────────────── */
 
 /** No celular, várias peças viram um trilho que desliza de lado; no computador, a grade de sempre. */
-function Trilho({ itens, onAbrir }: { itens: Produto[]; onAbrir: (p: Produto) => void }) {
+export function Trilho<T extends { id: string | number }>({ itens, desenhar }: { itens: T[]; desenhar: (item: T, noTrilho: boolean) => ReactNode }) {
   const [atual, setAtual] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const desliza = itens.length > 1
@@ -342,9 +342,7 @@ function Trilho({ itens, onAbrir }: { itens: Produto[]; onAbrir: (p: Produto) =>
           (desliza ? "sem-barra max-sm:-mx-5 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:gap-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-5" : "grid")
         }
       >
-        {itens.map((p) => (
-          <CartaoProduto key={p.id} produto={p} onAbrir={onAbrir} noTrilho={desliza} />
-        ))}
+        {itens.map((p) => desenhar(p, desliza))}
       </div>
       {desliza && (
         <div className="mt-6 flex items-center gap-4 sm:hidden" aria-hidden="true">
@@ -393,7 +391,7 @@ export function Vitrine({ produtos, onAbrir }: { produtos: Produto[]; onAbrir: (
             <h3 className="text-2xl font-medium tracking-tight md:text-3xl">{g.nome}</h3>
             <p className="text-sm text-osso/55">{g.descricao}</p>
           </div>
-          <Trilho itens={g.itens} onAbrir={onAbrir} />
+          <Trilho itens={g.itens} desenhar={(p, noTrilho) => <CartaoProduto key={p.id} produto={p} onAbrir={onAbrir} noTrilho={noTrilho} />} />
         </div>
       ))}
     </>
