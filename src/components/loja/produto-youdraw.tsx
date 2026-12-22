@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { apresentacao, fotosDaCor } from "@/data/apresentacao"
 import { formatarPreco } from "@/data/produtos"
 import { fecharProduto } from "@/lib/rota"
 import { ErroDaApi, MAX_ITENS, adicionarAoCarrinho, buscarProduto, parcelas, type DadosDaLoja, type ProdutoCompleto } from "@/lib/youdraw"
@@ -59,14 +60,30 @@ export function ProdutoYoudraw({ slug, loja, onAdicionado }: { slug: string; loj
   )
 }
 
+/** A descrição vem do painel em HTML. Só o texto é aproveitado, um parágrafo por bloco. */
+function paragrafos(html: string): string[] {
+  const doc = new DOMParser().parseFromString(html.replace(/<br\s*\/?>|<\/(p|div|li|h[1-6])>/gi, "\n$&"), "text/html")
+  return (doc.body.textContent ?? "").split(/\n+/).map((t) => t.trim()).filter(Boolean)
+}
+
+/** Do menor para o maior: a ordem da tabela de medidas ou, sem ela, a de costume. */
+function emOrdem(tamanhos: string[], produto: ProdutoCompleto): string[] {
+  const ordem = [...Object.keys(produto.medidas?.linhas ?? {}), "PP", "P", "M", "G", "GG", "XG", "G1", "G2", "G3", "G4", "G5"]
+  const pos = (t: string) => (ordem.includes(t) ? ordem.indexOf(t) : ordem.length)
+  return [...tamanhos].sort((a, b) => pos(a) - pos(b))
+}
+
 const unicos = (v: (string | null)[]) => [...new Set(v.filter((x): x is string => !!x))]
 
 function Conteudo({ produto, loja, onAdicionado }: { produto: ProdutoCompleto; loja: DadosDaLoja | null; onAdicionado: () => void }) {
   const vs = produto.variantes
   const cores = unicos(vs.map((v) => v.cor))
-  const [cor, setCor] = useState<string | null>(() => (vs.find((v) => v.disponivel) ?? vs[0])?.cor ?? null)
+  const [cor, setCor] = useState<string | null>(() => {
+    const primeira = apresentacao(produto.slug)?.cor
+    return (vs.find((v) => v.disponivel && v.cor === primeira) ?? vs.find((v) => v.disponivel) ?? vs[0])?.cor ?? null
+  })
   const daCor = vs.filter((v) => v.cor === cor)
-  const tamanhos = unicos(vs.map((v) => v.tamanho))
+  const tamanhos = emOrdem(unicos(vs.map((v) => v.tamanho)), produto)
   const [tam, setTam] = useState<string | null>(tamanhos.length === 1 ? tamanhos[0] : null)
   const [aviso, setAviso] = useState("")
   const variante = daCor.find((v) => v.tamanho === tam)
@@ -75,9 +92,7 @@ function Conteudo({ produto, loja, onAdicionado }: { produto: ProdutoCompleto; l
   const [fi, setFi] = useState(0)
   const galeria = useRef<HTMLDivElement>(null)
   const irFoto = (i: number) => galeria.current?.scrollTo({ left: galeria.current.clientWidth * i, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
-  const todas = produto.fotos.filter((f) => f.url)
-  const daFoto = todas.filter((f) => !f.cor || f.cor === cor)
-  const urls = [...new Set((daFoto.length ? daFoto : todas).map((f) => f.url!))]
+  const urls = fotosDaCor(produto, cor)
   if (!urls.length && produto.imagem_url) urls.push(produto.imagem_url)
   const foto = Math.min(fi, urls.length - 1)
 
@@ -224,7 +239,13 @@ function Conteudo({ produto, loja, onAdicionado }: { produto: ProdutoCompleto; l
           <div className="max-lg:hidden">{botao("mt-2 min-w-64")}</div>
           <p className="mt-4 text-sm leading-relaxed text-osso/60">Pix ou cartão. O frete é calculado no checkout.</p>
 
-          {produto.descricao && <p className="mt-8 whitespace-pre-line border-t border-osso/10 pt-8 text-[15px] leading-relaxed text-osso/75">{produto.descricao}</p>}
+          {produto.descricao && (
+            <div className="mt-8 space-y-4 border-t border-osso/10 pt-8 text-[15px] leading-relaxed text-osso/75">
+              {paragrafos(produto.descricao).map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+            </div>
+          )}
 
           {produto.medidas && Object.keys(produto.medidas.linhas).length > 0 && (
             <div className="mt-8">

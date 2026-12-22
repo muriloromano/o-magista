@@ -5,14 +5,15 @@
  * (carrossel, loja, carrinho e checkout) passa a usar o catálogo de lá.
  *
  * Enquanto a loja na YouDraw está vazia ou não responde, a reserva mostra o cadastro local
- * (src/data/produtos.ts) com os links da Loppi, para o site nunca ficar sem nada à venda.
- * Quando a mudança para a YouDraw terminar, troque RESERVA_LOPPI para false.
+ * (src/data/produtos.ts) com os links da Loppi. Desligada desde que a loja na YouDraw entrou no ar:
+ * nesse caso o site mostra só um aviso. Para religar, troque RESERVA_LOPPI para true.
  */
 import { useEffect, useState } from "react"
 import { PRODUTOS, type Produto } from "@/data/produtos"
-import { buscarLoja, listarColecoes, listarProdutos, type Colecao, type DadosDaLoja, type ProdutoCard } from "@/lib/youdraw"
+import { apresentacao, fotosDaCor, posicao } from "@/data/apresentacao"
+import { buscarLoja, buscarProduto, listarColecoes, listarProdutos, type Colecao, type DadosDaLoja, type ProdutoCard } from "@/lib/youdraw"
 
-const RESERVA_LOPPI = true
+const RESERVA_LOPPI: boolean = false
 
 export type Catalogo =
   | { fonte: "carregando" }
@@ -23,9 +24,25 @@ export type Catalogo =
 const reserva = (mensagem: string): Catalogo =>
   RESERVA_LOPPI ? { fonte: "loppi", produtos: PRODUTOS.filter((p) => p.ativo) } : { fonte: "indisponivel", mensagem }
 
+/** Aplica a ordem e a foto de capa escolhidas em src/data/apresentacao.ts. */
+async function apresentar(p: ProdutoCard): Promise<ProdutoCard> {
+  const a = apresentacao(p.slug)
+  if (a?.cor) {
+    const [capa, outra] = await buscarProduto(p.id)
+      .then((d) => (d.variantes.some((v) => v.cor === a.cor && v.disponivel) ? fotosDaCor(d, a.cor!) : []))
+      .catch(() => [])
+    return capa ? { ...p, imagem_url: capa, imagem_hover_url: outra ?? null } : p
+  }
+  return a?.costasPrimeiro && p.imagem_hover_url ? { ...p, imagem_url: p.imagem_hover_url, imagem_hover_url: p.imagem_url } : p
+}
+
 async function carregar(): Promise<Catalogo> {
   try {
-    const [produtos, colecoes, loja] = await Promise.all([listarProdutos(), listarColecoes().catch(() => []), buscarLoja().catch(() => null)])
+    const [produtos, colecoes, loja] = await Promise.all([
+      listarProdutos().then((lista) => Promise.all(lista.sort((a, b) => posicao(a.slug) - posicao(b.slug)).map(apresentar))),
+      listarColecoes().catch(() => []),
+      buscarLoja().catch(() => null),
+    ])
     return produtos.length ? { fonte: "youdraw", produtos, colecoes, loja } : reserva("As peças chegam em breve.")
   } catch {
     return reserva("A loja está fora do ar por um instante. Tente de novo daqui a pouco.")

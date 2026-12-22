@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
+import { fotosDaCor } from "@/data/apresentacao"
 import { formatarPreco } from "@/data/produtos"
 import { ErroDaApi, MAX_POR_ITEM, buscarProduto, finalizarCompra, lerCarrinho, mudarQuantidade, ouvirCarrinho, type ProdutoCompleto } from "@/lib/youdraw"
 import { useJanela } from "./janela"
@@ -106,7 +107,7 @@ export function Carrinho({ onFechar }: { onFechar: () => void }) {
             <ul className="flex-1 overflow-y-auto overscroll-contain px-5">
               {linhas.map(({ item, produto, variante, falhou, fora }) => {
                 const nome = produto?.titulo ?? (fora ? "Peça fora da loja" : falhou ? "Não deu para carregar esta peça" : "Carregando…")
-                const foto = produto?.fotos.find((f) => f.url && f.cor === variante?.cor)?.url ?? produto?.fotos.find((f) => f.url && !f.cor)?.url ?? produto?.imagem_url
+                const foto = produto && (fotosDaCor(produto, variante?.cor ?? null)[0] ?? produto.imagem_url)
                 return (
                   <li key={`${item.produto}-${item.variante}`} className="flex gap-4 border-b border-osso/10 py-5">
                     <div className="h-24 w-24 shrink-0 overflow-hidden rounded-sm bg-[#e6e3dc]">{foto && <img src={foto} alt="" className="h-full w-full object-contain" />}</div>
