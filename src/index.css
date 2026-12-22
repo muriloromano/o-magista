@@ -10,13 +10,14 @@
   --font-serif: "Instrument Serif", "Times New Roman", serif;
 }
 
-/* Logo do hero: branco no tema escuro, preto no claro. */
-.logo-preto,
-[data-mode="light"] .logo-branco {
-  display: none;
-}
-[data-mode="light"] .logo-preto {
-  display: block;
+/*
+ * Fundo claro à prova de modo escuro forçado (Samsung Internet): as cores são o negativo de osso e breu
+ * e o filtro as devolve ao normal. Dentro dele, fotos e botões escuros precisam de `invert` para sair certos.
+ */
+@utility fundo-osso {
+  background-color: #0e1015;
+  color: #eeeeef;
+  filter: invert(1);
 }
 
 html {

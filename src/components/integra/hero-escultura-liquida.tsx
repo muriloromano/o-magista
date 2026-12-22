@@ -1243,6 +1243,16 @@ const CSS = `
 .sh-credit{position:absolute;z-index:2;right:clamp(20px,3.2cqw,48px);bottom:10px;font-size:10px;letter-spacing:.06em;
   color:inherit;opacity:.38;text-decoration:none}
 .sh-credit:hover{opacity:.8}
+/* Adaptado (O Magista): alguns navegadores de celular (Samsung Internet) escurecem à força fundos claros.
+   Aqui o que é claro é pintado em negativo e invertido no fim: o navegador vê escuro, não mexe, e a tela sai certa. */
+.sh-root::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sh-neg-bg);filter:invert(1);opacity:0;transition:opacity .6s ease;pointer-events:none}
+.sh-root[data-mode="light"]{background:transparent}
+.sh-root[data-mode="light"]::before{opacity:1}
+.sh-root[data-mode="light"] :is(.sh-nav,.sh-content,.sh-hint,.sh-backdrop){filter:invert(1);
+  --sh-bg:var(--sh-neg-bg);--sh-fg:var(--sh-neg-fg);--sh-acc:var(--sh-neg-acc)}
+.sh-root[data-mode="light"] :is(.sh-nav,.sh-content,.sh-hint){color:var(--sh-fg)}
+.sh-btn{filter:invert(1);background:var(--sh-neg-fg);color:var(--sh-neg-bg)}
+.sh-root[data-mode="light"] .sh-btn{background:var(--sh-fg0);color:var(--sh-bg0)}
 @container (max-width:1023px){
   .sh-content{grid-template-columns:1fr;gap:28px}
   .sh-aside{justify-self:start;max-width:520px;padding-bottom:0}
@@ -1303,6 +1313,12 @@ function injectFonts() {
   l.href =
     "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
   document.head.appendChild(l)
+}
+
+/** Adaptado (O Magista): negativo de uma cor hexadecimal, usado com filter:invert (ver CSS do tema claro). */
+function negativo(hex: string) {
+  const [r, g, b] = hexToRgb(hex, [0, 0, 0]).map((v) => Math.round((1 - v) * 255))
+  return `rgb(${r} ${g} ${b})`
 }
 
 function renderHeadline(text: string, accent: string) {
@@ -1654,6 +1670,11 @@ export default function HeroEsculturaLiquida(props: SculptureHeroProps) {
     "--sh-bg": background,
     "--sh-fg": fg,
     "--sh-acc": acc,
+    "--sh-bg0": background,
+    "--sh-fg0": fg,
+    "--sh-neg-bg": negativo(background),
+    "--sh-neg-fg": negativo(fg),
+    "--sh-neg-acc": negativo(acc),
     "--sh-head": headingFont,
     "--sh-accent": accentFont,
     "--sh-body": bodyFont,

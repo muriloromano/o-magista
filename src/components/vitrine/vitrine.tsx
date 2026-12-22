@@ -40,7 +40,7 @@ export function BotaoComprar({ produto, className = "", claro = true }: { produt
       aria-label={`Comprar agora: ${produto.nome}, ${precoDe(produto)}, na ${LOJA.nome} (abre em nova aba)`}
       className={
         "inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[15px] font-medium transition hover:-translate-y-px " +
-        (claro ? "bg-osso text-breu" : "bg-breu text-osso") +
+        (claro ? "fundo-osso" : "bg-breu text-osso") +
         " " +
         className
       }
@@ -138,7 +138,7 @@ function GuiaDeTamanho({ produto, tabelaId }: { produto: Produto; tabelaId: Tabe
             aria-pressed={x.id === tam}
             className={
               "inline-flex h-11 min-w-12 items-center justify-center whitespace-nowrap rounded-full border px-4 text-sm transition " +
-              (x.id === tam ? "border-osso bg-osso text-breu" : "border-osso/25 hover:border-osso/60")
+              (x.id === tam ? "border-transparent fundo-osso" : "border-osso/25 hover:border-osso/60")
             }
           >
             {x.id}
@@ -377,7 +377,7 @@ export function Vitrine({ produtos, onAbrir }: { produtos: Produto[]; onAbrir: (
             type="button"
             onClick={() => setCat(c.id)}
             aria-pressed={cat === c.id}
-            className={"h-10 shrink-0 whitespace-nowrap rounded-full border px-5 text-sm transition max-sm:h-11 " + (cat === c.id ? "border-osso bg-osso text-breu" : "border-osso/25 hover:border-osso/60")}
+            className={"h-10 shrink-0 whitespace-nowrap rounded-full border px-5 text-sm transition max-sm:h-11 " + (cat === c.id ? "border-transparent fundo-osso" : "border-osso/25 hover:border-osso/60")}
           >
             {c.nome}
             <span className="ml-2 tabular-nums opacity-60">

@@ -72,7 +72,7 @@ export function MenuCelular({ logo }: { logo: ReactNode }) {
         aria-expanded={aberto}
         className="fixed right-3 top-[calc(env(safe-area-inset-top)+.5rem)] z-40 grid h-11 w-11 place-items-center text-white mix-blend-difference"
       >
-        <span className="grid gap-[7px]" aria-hidden="true">
+        <span className="grid gap-[7px] text-black invert" aria-hidden="true">
           <span className="block h-[1.5px] w-6 bg-current" />
           <span className="ml-auto block h-[1.5px] w-4 bg-current" />
         </span>
@@ -103,7 +103,7 @@ export function MenuCelular({ logo }: { logo: ReactNode }) {
               ))}
             </ul>
           </nav>
-          <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="flex h-14 shrink-0 items-center justify-center rounded-full bg-osso text-base font-medium text-breu">
+          <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="flex h-14 shrink-0 items-center justify-center rounded-full fundo-osso text-base font-medium">
             Visitar a loja na {LOJA.nome}
           </a>
         </div>

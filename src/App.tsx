@@ -11,18 +11,9 @@ const INSTAGRAM_URL = "#"
 
 /* ── peças ─────────────────────────────────────────────────────────── */
 
-/**
- * Logo em imagem: branco no fundo escuro. Com `segueTema`, fica preto quando o hero está no tema claro.
- * São imagens, e não uma cor recortada, porque o modo escuro automático de alguns celulares escurece fundos claros.
- */
-function Logo({ className = "", segueTema = false }: { className?: string; segueTema?: boolean }) {
-  const img = "block h-full w-full object-contain"
-  return (
-    <span role="img" aria-label="O Magista" className={"inline-block align-middle " + className} style={{ aspectRatio: "900 / 327" }}>
-      <img src="img/logo-light.png" alt="" draggable={false} className={img + (segueTema ? " logo-branco" : "")} />
-      {segueTema && <img src="img/logo-dark.png" alt="" draggable={false} className={img + " logo-preto"} />}
-    </span>
-  )
+/** Logo branco. No tema claro do hero, a navegação inteira é invertida e ele sai preto. */
+function Logo({ className = "" }: { className?: string }) {
+  return <img src="img/logo-light.png" alt="O Magista" draggable={false} className={"inline-block object-contain align-middle " + className} style={{ aspectRatio: "900 / 327" }} />
 }
 
 function Estrela({ className = "" }: { className?: string }) {
@@ -77,7 +68,7 @@ export default function App() {
         background="#ECEAE5"
         darkBackground="#111110"
         accentColor="#C8342E"
-        brand={<Logo segueTema className="h-9 md:h-10" />}
+        brand={<Logo className="h-9 md:h-10" />}
         navLinks={[
           { label: "Loja", href: "#primeira-edicao" },
           { label: "Gato Preto", href: "#gato" },
@@ -136,26 +127,26 @@ export default function App() {
       </section>
 
       {/* Gato Preto */}
-      <section id="gato" className="scroll-mt-6 max-md:scroll-mt-15 bg-osso text-breu">
+      <section id="gato" className="scroll-mt-6 max-md:scroll-mt-15 fundo-osso">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 md:grid-cols-[1.1fr_1fr] md:px-12 md:py-32 max-md:gap-8">
-          <img src="img/loppi/gato-branca-1.jpg" alt="Camiseta oversized off-white com um gato preto eriçado e uma faca na ponta do rabo" loading="lazy" className="aspect-square w-full rounded-sm object-cover max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none max-md:rounded-none" />
+          <img src="img/loppi/gato-branca-1.jpg" alt="Camiseta oversized off-white com um gato preto eriçado e uma faca na ponta do rabo" loading="lazy" className="aspect-square w-full rounded-sm object-cover invert max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none max-md:rounded-none" />
           <div>
-            <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-breu/60">
+            <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-osso/60">
               <span className="h-px w-7 bg-current" /> Estampa no peito
             </p>
             <h2 className="mt-5 text-5xl font-medium leading-[.95] tracking-[-.04em] md:text-6xl">
-              Gato preto dá azar. <span className="max-md:block font-serif font-normal italic text-vinho">Para quem merece.</span>
+              Gato preto dá azar. <span className="max-md:block font-serif font-normal italic text-[#85ede9]">Para quem merece.</span>
             </h2>
-            <p className="surge mt-8 max-w-md text-lg leading-relaxed text-breu/75 max-md:mt-6 max-md:text-[17px]">
+            <p className="surge mt-8 max-w-md text-lg leading-relaxed text-osso/75 max-md:mt-6 max-md:text-[17px]">
               Pelo eriçado, dentes à mostra e uma faca na ponta do rabo. O gato preto, historicamente associado ao azar e à superstição, carrega nesta estampa um símbolo de proteção, independência e resistência. Não é mau agouro, é instinto de defesa.
             </p>
             {gato && (
               <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <BotaoComprar produto={gato} claro={false} />
+                <BotaoComprar produto={gato} claro={false} className="invert" />
                 <button type="button" onClick={() => setAberto(gato)} className="text-[15px] font-medium underline underline-offset-4">
                   Detalhes e medidas
                 </button>
-                <span className="w-full text-sm text-breu/60">
+                <span className="w-full text-sm text-osso/60">
                   {gato.nome} · {formatarPreco(gato.precoCentavos)} · {LOJA.selo}
                 </span>
               </div>
@@ -254,7 +245,7 @@ export default function App() {
           </p>
           <p className="mt-6 max-w-lg text-lg text-osso/70">Escolha a peça aqui e finalize a compra na Loppi: pagamento, frete, produção e entrega ficam por conta da plataforma.</p>
           <div className="mt-10 flex flex-wrap gap-4 max-md:mt-8 max-md:gap-3 max-md:[&>a]:h-13 max-md:[&>a]:flex-auto max-md:[&>a]:justify-center">
-            <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full bg-osso px-6 text-[15px] font-medium text-breu transition hover:-translate-y-px">
+            <a href={LOJA.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center rounded-full fundo-osso px-6 text-[15px] font-medium transition hover:-translate-y-px">
               Visitar a loja na {LOJA.nome}
             </a>
             <a href={INSTAGRAM_URL} className="inline-flex h-12 items-center rounded-full border border-osso/25 px-6 text-[15px] transition hover:bg-osso hover:text-breu">
