@@ -56,7 +56,7 @@ function quadro(agora) {
   const celular = L < 760, n = fotos.length;
   const c = entre(e, .3, .96) * (n - 1), atual = Math.round(c);
   const margem = celular ? 16 : Math.max(16, Math.min(44, L * .029));
-  const util = L - margem * 2, vao = celular ? 10 : 14, topo = A * (celular ? .26 : .29), alto = A * .5, ganho = celular ? 1.9 : 1.15;
+  const util = L - margem * 2, vao = celular ? 10 : 14, topo = A * (celular ? .26 : .29), alto = A * .5, ganho = celular ? 1.9 : 2.2; // seis peças: a da vez abre mais
   const pesos = fotos.map((_, i) => 1 + ganho * Math.max(0, 1 - Math.abs(i - c)));
   const unidade = celular ? util * .74 / (1 + ganho) : (util - vao * (n - 1)) / pesos.reduce((s, p) => s + p, 0);
   const inicios = [];

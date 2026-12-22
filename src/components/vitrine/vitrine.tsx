@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
-import { CATEGORIAS, LOJA, formatarPreco, type CategoriaId, type Produto } from "@/data/produtos"
-import { DiagramaMedidas, MEDIDAS, NOTA_MEDIDAS, TabelaMedidas, TAMANHOS, cm } from "./guia-medidas"
+import { CATEGORIAS, LOJA, formatarPreco, precoDe, type CategoriaId, type Produto, type TabelaId } from "@/data/produtos"
+import { DiagramaMedidas, TABELAS, TabelaMedidas, cm } from "./guia-medidas"
 
 /* ── peças pequenas ────────────────────────────────────────────────── */
 
@@ -37,7 +37,7 @@ export function BotaoComprar({ produto, className = "", claro = true }: { produt
       href={produto.urlCompra}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Comprar agora: ${produto.nome}, ${formatarPreco(produto.precoCentavos)}, na ${LOJA.nome} (abre em nova aba)`}
+      aria-label={`Comprar agora: ${produto.nome}, ${precoDe(produto)}, na ${LOJA.nome} (abre em nova aba)`}
       className={
         "inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[15px] font-medium transition hover:-translate-y-px " +
         (claro ? "bg-osso text-breu" : "bg-breu text-osso") +
@@ -60,10 +60,10 @@ function CartaoProduto({ produto, onAbrir }: { produto: Produto; onAbrir: (p: Pr
       <button
         type="button"
         onClick={() => onAbrir(produto)}
-        className="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-sm bg-[#f4f3f0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sangue"
+        className="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-sm bg-[#e6e3dc] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sangue"
         aria-label={`Ver detalhes de ${produto.nome}`}
       >
-        <img src={capa.src} alt={capa.alt} loading="lazy" className="absolute inset-0 h-full w-full object-contain transition-opacity duration-500 group-hover:opacity-0" />
+        <img src={capa.src} alt={capa.alt} loading="lazy" className={"absolute inset-0 h-full w-full object-contain transition-opacity duration-500 " + (verso ? "group-hover:opacity-0" : "")} />
         {verso && (
           <img src={verso.src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
         )}
@@ -80,7 +80,10 @@ function CartaoProduto({ produto, onAbrir }: { produto: Produto; onAbrir: (p: Pr
           <h4 className="text-xl font-medium tracking-tight">{produto.nome}</h4>
           <p className="mt-1 text-sm text-osso/55">{produto.modelo}</p>
         </div>
-        <p className="shrink-0 pt-0.5 text-xl font-medium tabular-nums">{formatarPreco(produto.precoCentavos)}</p>
+        <p className="shrink-0 pt-0.5 text-right text-xl font-medium tabular-nums">
+          {produto.precoPorTamanho && <span className="block text-xs font-normal text-osso/55">a partir de</span>}
+          {formatarPreco(produto.precoCentavos)}
+        </p>
       </div>
       <p className="mt-3 text-[15px] leading-relaxed text-osso/70">{produto.descricao}</p>
 
@@ -92,7 +95,7 @@ function CartaoProduto({ produto, onAbrir }: { produto: Produto; onAbrir: (p: Pr
             onClick={() => onAbrir(produto)}
             className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-osso/25 px-5 text-sm transition hover:bg-osso hover:text-breu"
           >
-            {produto.guiaDeMedidas ? "Detalhes e medidas" : "Detalhes"}
+            {produto.medidas ? "Detalhes e medidas" : "Detalhes"}
           </button>
         </div>
         <SeloLoja className="mt-4 text-osso/50" />
@@ -103,27 +106,30 @@ function CartaoProduto({ produto, onAbrir }: { produto: Produto; onAbrir: (p: Pr
 
 /* ── janela do produto ─────────────────────────────────────────────── */
 
-function GuiaDeTamanho({ produto }: { produto: Produto }) {
+function GuiaDeTamanho({ produto, tabelaId }: { produto: Produto; tabelaId: TabelaId }) {
+  const guia = TABELAS[tabelaId]
+  const linhas = guia.linhas.filter((x) => produto.tamanhos.includes(x.id))
   const [tam, setTam] = useState<string | null>(null)
   const [tabela, setTabela] = useState(false)
-  const t = TAMANHOS.find((x) => x.id === tam)
+  const t = linhas.find((x) => x.id === tam) ?? null
+  const preco = t && produto.precoPorTamanho?.[t.id]
   return (
     <div className="mt-8">
       <div className="flex items-baseline justify-between gap-4">
-        <p className="text-xs uppercase tracking-[.14em] text-osso/60">Descubra seu tamanho</p>
-        <button type="button" onClick={() => setTabela((v) => !v)} className="text-sm text-osso/80 underline underline-offset-4 hover:text-osso">
+        <p className="text-xs uppercase tracking-[.14em] text-osso/60">{guia.camiseta ? "Descubra seu tamanho" : "Compare os tamanhos"}</p>
+        <button type="button" onClick={() => setTabela((v) => !v)} aria-expanded={tabela} className="text-sm text-osso/80 underline underline-offset-4 hover:text-osso">
           {tabela ? "Esconder tabela" : "Tabela de medidas"}
         </button>
       </div>
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Ver medidas por tamanho">
-        {TAMANHOS.map((x) => (
+        {linhas.map((x) => (
           <button
             key={x.id}
             type="button"
             onClick={() => setTam(x.id)}
             aria-pressed={x.id === tam}
             className={
-              "inline-flex h-11 min-w-12 items-center justify-center rounded-full border px-4 text-sm transition " +
+              "inline-flex h-11 min-w-12 items-center justify-center whitespace-nowrap rounded-full border px-4 text-sm transition " +
               (x.id === tam ? "border-osso bg-osso text-breu" : "border-osso/25 hover:border-osso/60")
             }
           >
@@ -131,37 +137,42 @@ function GuiaDeTamanho({ produto }: { produto: Produto }) {
           </button>
         ))}
       </div>
-      <div className="mt-5 rounded-sm border border-osso/10 bg-carvao p-5">
+      <div className="mt-5 rounded-sm border border-osso/10 bg-carvao p-5" aria-live="polite">
         {t ? (
-          <>
-            <dl className="grid grid-cols-4 gap-3 text-center">
-              {MEDIDAS.map((md) => (
-                <div key={md.id}>
-                  <dt className="text-[11px] uppercase tracking-[.1em] text-osso/50">{md.nome}</dt>
-                  <dd className="mt-1 text-xl font-medium tabular-nums sm:text-2xl">
-                    {cm(t.m[md.id])}
-                    <span className="ml-0.5 text-xs text-osso/50">cm</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-4 text-center text-sm text-osso/70">
-              O {t.id} da O Magista equivale ao seu <strong className="font-medium text-osso">{t.habitual}</strong> habitual.
-              {!produto.tamanhos.includes(t.id) && <span className="block text-osso/50">Este tamanho não está à venda nesta peça.</span>}
-            </p>
-          </>
+          <dl className={"grid gap-3 text-center " + (preco ? "grid-cols-3" : "grid-cols-2")}>
+            {[
+              ["Altura", t.altura],
+              ["Largura", t.largura],
+            ].map(([nome, v]) => (
+              <div key={nome}>
+                <dt className="text-[11px] uppercase tracking-[.1em] text-osso/50">{nome}</dt>
+                <dd className="mt-1 text-xl font-medium tabular-nums sm:text-2xl">
+                  {cm(Number(v))}
+                  <span className="ml-0.5 text-xs text-osso/50">cm</span>
+                </dd>
+              </div>
+            ))}
+            {preco && (
+              <div>
+                <dt className="text-[11px] uppercase tracking-[.1em] text-osso/50">Preço</dt>
+                <dd className="mt-1 whitespace-nowrap text-base font-medium leading-8 tabular-nums sm:text-xl">{formatarPreco(preco)}</dd>
+              </div>
+            )}
+          </dl>
         ) : (
           <p className="text-sm text-osso/60">Toque num tamanho para ver as medidas da peça.</p>
         )}
-        <p className="mt-4 border-t border-osso/10 pt-4 text-[13px] leading-relaxed text-osso/55">{NOTA_MEDIDAS}</p>
+        <p className="mt-4 border-t border-osso/10 pt-4 text-[13px] leading-relaxed text-osso/55">{guia.nota}</p>
       </div>
       {tabela && (
-        <div className="mt-5 space-y-6 rounded-sm border border-osso/10 p-5">
-          <p className="text-xs uppercase tracking-[.14em] text-osso/60">Tabela de medidas · camiseta oversized</p>
-          <div className="mx-auto max-w-xs">
-            <DiagramaMedidas m={t?.m ?? null} />
-          </div>
-          <TabelaMedidas ativo={tam} onEscolher={setTam} />
+        <div className="mt-5 space-y-6 rounded-sm border border-osso/10 p-4 sm:p-5">
+          <p className="text-xs uppercase tracking-[.14em] text-osso/60">Tabela de medidas · {guia.nome}</p>
+          {guia.camiseta && (
+            <div className="mx-auto max-w-xs">
+              <DiagramaMedidas linha={t} />
+            </div>
+          )}
+          <TabelaMedidas produto={produto} linhas={linhas} ativo={tam} onEscolher={setTam} />
         </div>
       )}
     </div>
@@ -200,7 +211,7 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
           </button>
 
           <div className="mt-12 self-start lg:sticky lg:top-10 lg:mt-0">
-            <div className="relative aspect-square overflow-hidden rounded-sm bg-[#f4f3f0]">
+            <div className="relative aspect-square overflow-hidden rounded-sm bg-[#e6e3dc]">
               <img src={foto.src} alt={foto.alt} className="absolute inset-0 h-full w-full object-contain" />
             </div>
             {produto.fotos.length > 1 && (
@@ -212,7 +223,7 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
                     onClick={() => setFi(i)}
                     aria-pressed={i === fi}
                     aria-label={`Ver foto: ${f.rotulo}`}
-                    className={"relative aspect-square w-20 overflow-hidden rounded-sm bg-[#f4f3f0] ring-offset-2 ring-offset-breu transition " + (i === fi ? "ring-2 ring-osso" : "opacity-60 hover:opacity-100")}
+                    className={"relative aspect-square w-20 overflow-hidden rounded-sm bg-[#e6e3dc] ring-offset-2 ring-offset-breu transition " + (i === fi ? "ring-2 ring-osso" : "opacity-60 hover:opacity-100")}
                   >
                     <img src={f.src} alt="" className="absolute inset-0 h-full w-full object-contain" />
                   </button>
@@ -225,7 +236,10 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
             <p className="text-xs uppercase tracking-[.14em] text-osso/50">{CATEGORIAS.find((c) => c.id === produto.categoria)?.nome}</p>
             <h2 className="mt-3 text-4xl font-medium leading-none tracking-[-.03em] md:text-5xl">{produto.nome}</h2>
             <p className="mt-2 text-osso/60">{produto.modelo}</p>
-            <p className="mt-6 text-3xl font-medium tabular-nums">{formatarPreco(produto.precoCentavos)}</p>
+            <p className="mt-6 text-3xl font-medium tabular-nums">
+              {produto.precoPorTamanho && <span className="mr-2 text-base font-normal text-osso/60">a partir de</span>}
+              {formatarPreco(produto.precoCentavos)}
+            </p>
             <p className="mt-5 text-[15px] leading-relaxed text-osso/75">{produto.descricao}</p>
 
             <ul className="mt-6 space-y-1.5 text-sm text-osso/70">
@@ -256,7 +270,7 @@ function PainelProduto({ produto, onFechar }: { produto: Produto; onFechar: () =
               <SeloLoja className="mt-3 text-osso/70" />
             </div>
 
-            {produto.guiaDeMedidas && <GuiaDeTamanho produto={produto} />}
+            {produto.medidas && <GuiaDeTamanho produto={produto} tabelaId={produto.medidas} />}
           </div>
         </div>
       </div>

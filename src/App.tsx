@@ -37,21 +37,6 @@ function Estrela({ className = "" }: { className?: string }) {
   )
 }
 
-/** Mostra uma metade da foto (frente à esquerda, costas à direita). */
-function Metade({ img, lado, alt, className = "" }: { img: string; lado: "frente" | "costas"; alt: string; className?: string }) {
-  return (
-    <div className={"overflow-hidden " + className}>
-      <img
-        src={img}
-        alt={alt}
-        loading="lazy"
-        className="absolute inset-y-0 h-full w-[200%] max-w-none object-cover transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)]"
-        style={{ transform: lado === "costas" ? "translateX(-50%)" : "translateX(0)" }}
-      />
-    </div>
-  )
-}
-
 function Faixa() {
   const itens = ["Vista o que você conjura", "Chapéu de fascista é marreta na cabeça", "Lobo em pele de cordeiro", "Solve et coagula", "Faça do seu estilo um ritual"]
   const linha = (
@@ -121,7 +106,7 @@ export default function App() {
 
       {/* As peças da Primeira Edição, uma a uma, guiadas pela rolagem */}
       <section aria-label="As peças da Primeira Edição" className="bg-breu">
-        <CarrosselDeMomentosNaRolagem altura="100svh" rolagem="420svh" />
+        <CarrosselDeMomentosNaRolagem altura="100svh" rolagem="560svh" />
       </section>
 
       {/* O Magista — Primeira Edição (loja) */}
@@ -155,7 +140,7 @@ export default function App() {
       {/* Gato Preto */}
       <section id="gato" className="scroll-mt-6 bg-osso text-breu">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 md:grid-cols-[1.1fr_1fr] md:px-12 md:py-32">
-          <Metade img="img/gato-preto-branca.jpg" lado="frente" alt="Camiseta branca com a estampa de um gato preto eriçado, com uma faca na ponta do rabo" className="relative aspect-square rounded-sm" />
+          <img src="img/loppi/gato-branca-1.jpg" alt="Camiseta oversized off-white com um gato preto eriçado e uma faca na ponta do rabo" loading="lazy" className="aspect-square w-full rounded-sm object-cover" />
           <div>
             <p className="flex items-center gap-3 text-xs uppercase tracking-[.14em] text-breu/60">
               <span className="h-px w-7 bg-current" /> Estampa no peito
@@ -252,8 +237,8 @@ export default function App() {
         <dl className="mt-24 grid gap-px overflow-hidden rounded-sm border border-osso/10 bg-osso/10 sm:grid-cols-3">
           {[
             ["Modelagem", "Oversized, ombro caído e gola canelada."],
-            ["Bases", "Branca, ou estonada azul com lavagem desbotada."],
-            ["Assinatura", "Logo O Magista no peito ou na nuca de toda peça."],
+            ["Bases", "Suedine 220g ou malhão Texture 300 g/m², em preto, off-white e bege."],
+            ["Assinatura", "Logo O Magista no peito ou na nuca de toda camiseta."],
           ].map(([t, d]) => (
             <div key={t} className="bg-breu p-8">
               <dt className="text-xs uppercase tracking-[.14em] text-osso/50">{t}</dt>

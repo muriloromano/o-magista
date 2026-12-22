@@ -9,6 +9,7 @@
 html{background:#111110;color:#f1efea;scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
 .card .ph{background:#1a1918}
+.card .ph:after{top:45%;background:linear-gradient(#0000,#000000b8)}
 .card img{filter:none}
 .tag{color:#111110;background:#f1efea;letter-spacing:.06em;text-transform:uppercase}
 .pager button{color:#5d5a55}
