@@ -14,7 +14,25 @@ interface Apresentacao {
 }
 
 const PECAS: Apresentacao[] = [
-  { slug: "oversized-gato", cor: "Off-White" },
+  {
+    slug: "oversized-gato",
+    cor: "Off-White",
+    descricao: `Gato preto dá azar. Para quem merece.
+Perseguido por superstições e cercado de mistérios, o gato preto carrega consigo o simbolismo da magia, da proteção e da independência.
+Nesta peça, ele não é vítima da própria fama. Com pelos eriçados, dentes à mostra e uma faca na ponta do rabo, mostra que sabe se defender. Uma estampa que transforma o mau agouro em símbolo de resistência, personalidade e liberdade.
+Confeccionada em malha Suedine de 220 g/m², a camiseta combina conforto, toque macio e caimento estruturado. Sua modelagem oversized traz a estética urbana para o universo da magia.
+Detalhes da peça:
+* Modelagem oversized.
+* Malha Suedine de 220 g/m².
+* Composição: 52% algodão e 48% poliéster.
+* Toque macio e confortável.
+* Mangas amplas e caimento despojado.
+* Estampa frontal de grande formato.
+* Assinatura da O Magista nas costas.
+* Impressão em DTF.
+* Disponível em preto e off-white.
+O Magista — Arte antiga para vestir no presente.`,
+  },
   {
     slug: "oversized-baphomet-premium",
     costasPrimeiro: true,
@@ -31,9 +49,57 @@ Detalhes da peça:
 * Acabamento premium.
 Arte antiga para vestir no presente.`,
   },
-  { slug: "oversized-bruxa-premium", costasPrimeiro: true },
-  { slug: "oversized-baphomet", costasPrimeiro: true },
-  { slug: "bruxa" },
+  {
+    slug: "oversized-bruxa-premium",
+    costasPrimeiro: true,
+    descricao: `A magia nunca pediu permissão.
+Inspirada nas antigas gravuras de bruxaria, a Oversized Bruxa Premium carrega o simbolismo da liberdade, do conhecimento e da insubmissão. Uma homenagem àqueles que desafiam dogmas, questionam imposições e escolhem escrever a própria história.
+A estética dos antigos grimórios encontra o streetwear contemporâneo em uma peça de personalidade marcante, com a assinatura discreta da O Magista no peito e uma ilustração imponente nas costas.
+Confeccionada em malhão Texture 100% algodão, com gramatura de 300 g/m², proporciona um caimento encorpado, modelagem ampla e acabamento premium.
+Detalhes da peça:
+* Malhão Texture 100% algodão.
+* Gramatura premium de 300 g/m².
+* Modelagem oversized.
+* Gola em ribana de 4 cm.
+* Bainha de 4 cm.
+* Mangas amplas e caimento estruturado.
+* Estampa de grande formato nas costas.
+* Assinatura da O Magista no peito.
+* Impressão em DTF.
+O Magista — Arte antiga para vestir no presente.`,
+  },
+  {
+    slug: "oversized-baphomet",
+    costasPrimeiro: true,
+    descricao: `Entre a luz e a sombra, existe o equilíbrio.
+Inspirada na iconografia ocultista, a Oversized Baphomet representa a união dos opostos, a liberdade de pensamento e a busca pelo conhecimento. Uma peça que transforma o simbolismo esotérico em expressão urbana.
+Confeccionada em malha Suedine de 220 g/m², combina toque macio, resistência e conforto para o dia a dia. Sua modelagem oversized proporciona um caimento amplo e despojado, com a assinatura da O Magista no peito e uma estampa marcante nas costas.
+Detalhes da peça:
+* Modelagem oversized.
+* Malha Suedine de 220 g/m².
+* Composição: 52% algodão e 48% poliéster.
+* Toque macio e confortável.
+* Mangas amplas e caimento despojado.
+* Estampas em DTF na frente e nas costas.
+* Ideal para composições streetwear.
+O Magista — Arte antiga para vestir no presente.`,
+  },
+  {
+    slug: "bruxa",
+    descricao: `Carregue sua própria magia.
+Inspirada nas antigas gravuras de bruxaria e nos mistérios do ocultismo, a Ecobag Bruxa celebra a liberdade, a rebeldia e o poder de quem nunca se deixou aprisionar pelas convenções.
+Sua ilustração remete ao imaginário dos rituais e sabás, trazendo a estética dos antigos grimórios para o cotidiano.
+Produzida em tecido 100% algodão, é uma alternativa reutilizável às sacolas plásticas, unindo praticidade, consciência e personalidade. Ideal para carregar livros, compras e, quem sabe, alguns instrumentos mágicos.
+Detalhes do produto:
+* Composição: 100% algodão.
+* Modelagem Classic.
+* Leve, prática e reutilizável.
+* Alças longas para carregar no ombro.
+* Estampa na frente e nas costas.
+* Impressão digital DTG.
+* Cor natural.
+O Magista — Arte antiga para carregar no presente.`,
+  },
   { slug: "quadro-gato-preto" },
 ]
 
