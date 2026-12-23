@@ -60,10 +60,40 @@ export function ProdutoYoudraw({ slug, loja, onAdicionado }: { slug: string; loj
   )
 }
 
-/** A descrição vem do painel em HTML. Só o texto é aproveitado, um parágrafo por bloco. */
-function paragrafos(html: string): string[] {
-  const doc = new DOMParser().parseFromString(html.replace(/<br\s*\/?>|<\/(p|div|li|h[1-6])>/gi, "\n$&"), "text/html")
-  return (doc.body.textContent ?? "").split(/\n+/).map((t) => t.trim()).filter(Boolean)
+/** A descrição do painel vem em HTML. Só o texto é aproveitado: uma linha por bloco, itens de lista com "* ". */
+function textoDoHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(html.replace(/<br\s*\/?>|<\/(p|div|li|h[1-6])>/gi, "\n$&").replace(/<li[^>]*>/gi, "$&* "), "text/html")
+  return doc.body.textContent ?? ""
+}
+
+function Descricao({ texto }: { texto: string }) {
+  const blocos: (string | string[])[] = []
+  for (const linha of texto.split(/\n+/).map((t) => t.trim()).filter(Boolean)) {
+    const ultimo = blocos[blocos.length - 1]
+    if (!linha.startsWith("* ")) blocos.push(linha)
+    else if (Array.isArray(ultimo)) ultimo.push(linha.slice(2))
+    else blocos.push([linha.slice(2)])
+  }
+  return (
+    <div className="mt-8 space-y-4 border-t border-osso/10 pt-8 text-[15px] leading-relaxed text-osso/75">
+      {blocos.map((b, i) =>
+        Array.isArray(b) ? (
+          <ul key={i} className="space-y-1.5">
+            {b.map((t) => (
+              <li key={t} className="flex gap-3">
+                <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-sangue" aria-hidden="true" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i} className={Array.isArray(blocos[i + 1]) ? "font-medium text-osso" : undefined}>
+            {b}
+          </p>
+        ),
+      )}
+    </div>
+  )
 }
 
 /** Do menor para o maior: a ordem da tabela de medidas ou, sem ela, a de costume. */
@@ -102,6 +132,7 @@ function Conteudo({ produto, loja, onAdicionado }: { produto: ProdutoCompleto; l
   const comparado = variante ? variante.preco_comparado_centavos : (daCor.find((v) => v.preco_centavos === menor)?.preco_comparado_centavos ?? null)
   const aPartir = !variante && Math.max(...precos) > menor
   const parc = parcelas(preco, loja)
+  const descricao = apresentacao(produto.slug)?.descricao ?? (produto.descricao && textoDoHtml(produto.descricao))
 
   const esgotado = !produto.disponivel || (!!variante && !variante.disponivel)
   const adicionar = () => {
@@ -239,13 +270,7 @@ function Conteudo({ produto, loja, onAdicionado }: { produto: ProdutoCompleto; l
           <div className="max-lg:hidden">{botao("mt-2 min-w-64")}</div>
           <p className="mt-4 text-sm leading-relaxed text-osso/60">Pix ou cartão. O frete é calculado no checkout.</p>
 
-          {produto.descricao && (
-            <div className="mt-8 space-y-4 border-t border-osso/10 pt-8 text-[15px] leading-relaxed text-osso/75">
-              {paragrafos(produto.descricao).map((t, i) => (
-                <p key={i}>{t}</p>
-              ))}
-            </div>
-          )}
+          {descricao && <Descricao texto={descricao} />}
 
           {produto.medidas && Object.keys(produto.medidas.linhas).length > 0 && (
             <div className="mt-8">
