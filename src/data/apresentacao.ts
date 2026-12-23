@@ -100,7 +100,22 @@ Detalhes do produto:
 * Cor natural.
 O Magista — Arte antiga para carregar no presente.`,
   },
-  { slug: "quadro-gato-preto" },
+  {
+    slug: "quadro-gato-preto",
+    descricao: `Gato preto dá azar. Para quem merece.
+Durante séculos, o gato preto foi cercado de superstições e associado ao sobrenatural. Aqui, ele assume o controle da própria narrativa: pelos eriçados, dentes à mostra e uma faca na ponta do rabo. Um símbolo de independência, proteção e resistência.
+Com uma estética sombria e irreverente, inspirada nas antigas gravuras ocultistas, esta peça transforma qualquer ambiente em uma extensão da sua personalidade.
+Produzida em MDF com impressão de alta qualidade em vinil adesivo premium, a placa decorativa acompanha adesivos dupla face para uma instalação prática, sem precisar furar a parede.
+Detalhes do produto:
+* Placa de madeira MDF de 2 mm.
+* Impressão em vinil adesivo premium.
+* Ilustração em preto e branco.
+* Fixação com adesivos dupla face inclusos.
+* Instalação sem necessidade de furos.
+* Disponível em diferentes tamanhos.
+* Ideal para quartos, estúdios, escritórios e espaços criativos.
+O Magista — Transforme seu espaço em um templo da sua própria essência.`,
+  },
 ]
 
 export const apresentacao = (slug: string): Apresentacao | undefined => PECAS.find((p) => p.slug === slug)
